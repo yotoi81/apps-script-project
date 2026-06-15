@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f172a;
+      --panel:    #1e293b;
+      --card:     #1e293b;
+      --border:   #334155;
+      --border2:  #475569;
+      --accent:   #3b82f6;
+      --accent2:  #60a5fa;
+      --text:     #f1f5f9;
+      --muted:    #94a3b8;
+      --success:  #22c55e;
+      --danger:   #ef4444;
+      --warning:  #f59e0b;
+      --purple:   #a855f7;
+      --mono:     'IBM Plex Mono', monospace;
+      --sans:     'Sarabun', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none; z-index: 0;
+    }
+
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+    @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+    @keyframes spin     { to { transform: rotate(360deg); } }
+    @keyframes shimmer  { 0%{transform:translateX(-100%);} 100%{transform:translateX(200%);} }
+    @keyframes pulse    { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+    /* ── NAV ── */
+    .topnav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,23,42,0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      padding: 0 24px;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .nav-brand {
+      font-family: var(--mono); font-size: 14px; font-weight: 700;
+      letter-spacing: 2px; color: var(--accent2);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-brand .sep { color: var(--border2); font-weight: 300; }
+    .nav-brand .tag {
+      font-size: 9px; letter-spacing: 1.5px;
+      background: rgba(168,85,247,0.15); color: #d8b4fe;
+      border: 1px solid rgba(168,85,247,0.3);
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .btn-back {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+      padding: 7px 14px; border-radius: 8px;
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--muted); cursor: pointer; transition: all .18s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-back:hover { border-color: var(--accent); color: var(--accent2); }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 0 auto;
+      padding: 28px 20px 60px;
+      animation: fadeUp 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px;
+    }
+    .page-header p { font-size: 13px; color: var(--muted); }
+
+    /* ── STAT CARDS ── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+      position: relative; overflow: hidden;
+      transition: border-color .2s;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--sc, var(--accent));
+    }
+    .stat-card .sc-label {
+      font-family: var(--mono); font-size: 8px; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .stat-card .sc-val {
+      font-family: var(--mono); font-size: 28px; font-weight: 700;
+      color: var(--sc, var(--accent)); line-height: 1;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 340px; }
+    .search-wrap input {
+      width: 100%; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); font-family: var(--sans); font-size: 14px;
+      padding: 10px 14px 10px 40px; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-wrap input:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+    .search-wrap input::placeholder { color: #475569; }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%); color: var(--muted); font-size: 15px;
+      pointer-events: none;
+    }
+
+    /* filter pills */
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+      padding: 6px 14px; border-radius: 20px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; transition: all .15s;
+      white-space: nowrap;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent2); }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .btn-add {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+      padding: 10px 20px; border-radius: 10px;
+      background: var(--accent); border: none; color: #fff;
+      cursor: pointer; transition: all .18s; white-space: nowrap;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .btn-add:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(59,130,246,0.3); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: #0f172a; border-bottom: 1px solid var(--border); }
+    thead th {
+      padding: 12px 16px; text-align: left;
+      font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px;
+      color: var(--muted); font-weight: 700; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(51,65,85,0.5);
+      transition: background .12s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(59,130,246,0.04); }
+    tbody td { padding: 13px 16px; vertical-align: middle; }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .user-name { font-weight: 600; font-size: 14px; color: var(--text); }
+    .user-uname { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 6px; border-width: 1px; border-style: solid;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+      flex-shrink: 0;
+    }
+    .status-cell { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+
+    /* action buttons */
+    .act-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .act-btn:hover.edit   { border-color: var(--accent); color: var(--accent2); background: rgba(59,130,246,0.08); }
+    .act-btn:hover.toggle { border-color: var(--warning); color: var(--warning); background: rgba(245,158,11,0.08); }
+    .act-btn:hover.del    { border-color: var(--danger);  color: var(--danger);  background: rgba(239,68,68,0.08); }
+    .act-btn:hover.pw     { border-color: var(--purple);  color: #d8b4fe;        background: rgba(168,85,247,0.08); }
+    .actions-cell { display: flex; gap: 6px; align-items: center; }
+
+    /* empty */
+    .empty-row td {
+      padding: 48px; text-align: center;
+      color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+    }
+
+    /* skeleton */
+    .skel {
+      background: var(--border); border-radius: 4px;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      width: 100%; max-width: 460px;
+      transform: translateY(20px); transition: transform .25s cubic-bezier(0.16,1,0.3,1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: none; }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 22px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .modal-close:hover { background: rgba(239,68,68,0.1); border-color: var(--danger); color: var(--danger); }
+
+    /* form fields */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+      margin-bottom: 7px;
+    }
+    .field label span { color: var(--danger); }
+    .input-wrap { position: relative; }
+    .input-wrap .ico {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%); font-size: 15px; pointer-events: none;
+    }
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%; background: #0f172a;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      color: var(--text); font-family: var(--sans); font-size: 14px;
+      padding: 11px 14px 11px 40px; outline: none; appearance: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .input-wrap input:focus,
+    .input-wrap select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    .input-wrap input::placeholder { color: #475569; }
+    .pw-eye {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 15px; padding: 4px;
+    }
+    .pw-eye:hover { color: var(--text); }
+
+    /* role selector grid */
+    .role-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px;
+    }
+    .role-opt {
+      padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      font-family: var(--sans); font-size: 12px; font-weight: 600;
+      transition: all .15s; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .role-opt .ri { font-size: 18px; }
+    .role-opt:hover { border-color: var(--accent); color: var(--accent2); }
+    .role-opt.sel-reporter   { border-color:#3b82f6; color:#93c5fd; background:rgba(59,130,246,0.1);  box-shadow:0 0 0 1px #3b82f6; }
+    .role-opt.sel-technician { border-color:#10b981; color:#6ee7b7; background:rgba(16,185,129,0.1);  box-shadow:0 0 0 1px #10b981; }
+    .role-opt.sel-qc         { border-color:#f59e0b; color:#fcd34d; background:rgba(245,158,11,0.1);  box-shadow:0 0 0 1px #f59e0b; }
+    .role-opt.sel-manager    { border-color:#a855f7; color:#d8b4fe; background:rgba(168,85,247,0.1);  box-shadow:0 0 0 1px #a855f7; }
+
+    /* modal footer */
+    .modal-footer { display: flex; gap: 10px; margin-top: 24px; }
+    .btn-cancel {
+      flex: 1; padding: 12px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: transparent; color: var(--muted);
+      font-family: var(--sans); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+    }
+    .btn-cancel:hover { border-color: var(--border2); color: var(--text); }
+    .btn-save {
+      flex: 2; padding: 12px;
+      background: var(--accent); border: none; border-radius: 10px;
+      color: #fff; font-family: var(--sans); font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all .18s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-save:hover:not(:disabled) { background: #2563eb; }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spinner-sm {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+
+    /* pw modal */
+    .pw-info {
+      background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.2);
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 12px; color: #d8b4fe; margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 16px 12px 40px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-wrap { max-width: 100%; }
+      thead th:nth-child(4),
+      tbody td:nth-child(4) { display: none; }
+      .modal { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-brand">
+    ⬡ MOLDSYNC <span class="sep">/</span> <span style="color:var(--muted);font-weight:300">ADMIN</span>
+    <span class="tag">USER MANAGEMENT</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn-back" onclick="goBack()">← กลับหน้าหลัก</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+  <div class="page-header">
+    <h1>👥 จัดการผู้ใช้งาน</h1>
+    <p>เพิ่ม แก้ไข หรือปิดใช้งานบัญชีผู้ใช้ในระบบ MOLDSYNC PRO</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row" id="statRow">
+    <div class="stat-card" style="--sc:#3b82f6">
+      <div class="sc-label">ทั้งหมด</div>
+      <div class="sc-val" id="sc-total">—</div>
+    </div>
+    <div class="stat-card" style="--sc:#22c55e">
+      <div class="sc-label">ใช้งานอยู่</div>
+      <div class="sc-val" id="sc-active">—</div>
+    </div>
+    <div class="stat-card" style="--sc:#ef4444">
+      <div class="sc-label">ปิดใช้งาน</div>
+      <div class="sc-val" id="sc-inactive">—</div>
+    </div>
+    <div class="stat-card" style="--sc:#f59e0b">
+      <div class="sc-label">Production</div>
+      <div class="sc-val" id="sc-reporter">—</div>
+    </div>
+    <div class="stat-card" style="--sc:#10b981">
+      <div class="sc-label">Maintenance</div>
+      <div class="sc-val" id="sc-tech">—</div>
+    </div>
+    <div class="stat-card" style="--sc:#a855f7">
+      <div class="sc-label">QC / Manager</div>
+      <div class="sc-val" id="sc-qcmgr">—</div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="ค้นหาชื่อ, username..." oninput="renderTable()">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all"       onclick="setFilter(this)">ทั้งหมด</button>
+        <button class="pill"        data-filter="reporter"   onclick="setFilter(this)">👷 Production</button>
+        <button class="pill"        data-filter="technician" onclick="setFilter(this)">🔧 Maintenance</button>
+        <button class="pill"        data-filter="qc"         onclick="setFilter(this)">🔍 QC</button>
+        <button class="pill"        data-filter="manager"    onclick="setFilter(this)">👨‍💼 Manager</button>
+      </div>
+    </div>
+    <button class="btn-add" onclick="openModal()">＋ เพิ่ม User</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ผู้ใช้งาน</th>
+          <th>Role</th>
+          <th>สถานะ</th>
+          <th>Email</th>
+          <th style="text-align:center">จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="userTable">
+        <tr class="empty-row"><td colspan="5">⏳ กำลังโหลดข้อมูล...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ═══ MODAL: ADD / EDIT ═══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">➕ เพิ่ม User ใหม่</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <input type="hidden" id="editIndex">
+
+    <div class="field">
+      <label>ชื่อ-นามสกุล <span>*</span></label>
+      <div class="input-wrap">
+        <span class="ico">👤</span>
+        <input type="text" id="f-name" placeholder="เช่น Wicha Somboon">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Username <span>*</span></label>
+      <div class="input-wrap">
+        <span class="ico">@</span>
+        <input type="text" id="f-username" placeholder="ตัวพิมพ์เล็ก ไม่มีช่องว่าง">
+      </div>
+    </div>
+
+    <div class="field" id="pwField">
+      <label>รหัสผ่าน <span>*</span></label>
+      <div class="input-wrap">
+        <span class="ico">🔒</span>
+        <input type="password" id="f-password" placeholder="อย่างน้อย 4 ตัวอักษร">
+        <button class="pw-eye" type="button" onclick="togglePw('f-password',this)">👁</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Email (ไม่บังคับ)</label>
+      <div class="input-wrap">
+        <span class="ico">✉️</span>
+        <input type="email" id="f-email" placeholder="example@email.com">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Role <span>*</span></label>
+      <div class="role-grid" id="roleGrid">
+        <button class="role-opt" data-role="reporter"   onclick="selectRole(this)"><span class="ri">👷</span>Production</button>
+        <button class="role-opt" data-role="technician" onclick="selectRole(this)"><span class="ri">🔧</span>Maintenance</button>
+        <button class="role-opt" data-role="qc"         onclick="selectRole(this)"><span class="ri">🔍</span>QC / Supervisor</button>
+        <button class="role-opt" data-role="manager"    onclick="selectRole(this)"><span class="ri">👨‍💼</span>Manager</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>สถานะ</label>
+      <div class="input-wrap">
+        <span class="ico">🔘</span>
+        <select id="f-active">
+          <option value="true">✅ เปิดใช้งาน</option>
+          <option value="false">🚫 ปิดใช้งาน</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-save" id="btnSave" onclick="saveUser()">
+        <div class="spinner-sm" id="saveSpinner"></div>
+        <span id="saveText">💾 บันทึก</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: CHANGE PASSWORD ═══ -->
+<div class="modal-overlay" id="pwModalOverlay" onclick="closePwModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔑 เปลี่ยนรหัสผ่าน</div>
+      <button class="modal-close" onclick="closePwModal()">✕</button>
+    </div>
+    <input type="hidden" id="pw-editIndex">
+    <div class="pw-info">👤 กำลังเปลี่ยนรหัสผ่านของ: <strong id="pw-username-label">—</strong></div>
+    <div class="field">
+      <label>รหัสผ่านใหม่ <span style="color:var(--danger)">*</span></label>
+      <div class="input-wrap">
+        <span class="ico">🔒</span>
+        <input type="password" id="pw-new" placeholder="อย่างน้อย 4 ตัวอักษร" onkeydown="if(event.key==='Enter')document.getElementById('pw-confirm').focus()">
+        <button class="pw-eye" type="button" onclick="togglePw('pw-new',this)">👁</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>ยืนยันรหัสผ่าน <span style="color:var(--danger)">*</span></label>
+      <div class="input-wrap">
+        <span class="ico">🔒</span>
+        <input type="password" id="pw-confirm" placeholder="กรอกซ้ำอีกครั้ง" onkeydown="if(event.key==='Enter')savePw()">
+        <button class="pw-eye" type="button" onclick="togglePw('pw-confirm',this)">👁</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closePwModal()">ยกเลิก</button>
+      <button class="btn-save" id="btnSavePw" onclick="savePw()">
+        <div class="spinner-sm" id="savePwSpinner"></div>
+        <span id="savePwText">🔑 เปลี่ยนรหัสผ่าน</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// DATA STORE
+// ================================================================
+let users = [];
+let filterRole = 'all';
+
+// Demo users (ใช้เมื่อไม่มี Google Script)
+const DEMO_USERS = [
+  { username:'wicha',      password:'1234', role:'reporter',   name:'Wicha',      email:'',                  active:true  },
+  { username:'somchai',    password:'1234', role:'technician', name:'Somchai',    email:'somchai@mail.com',  active:true  },
+  { username:'jarungphun', password:'1234', role:'technician', name:'Jarungphun', email:'',                  active:true  },
+  { username:'theerapong', password:'1234', role:'technician', name:'Theerapong', email:'',                  active:false },
+  { username:'pinyo',      password:'1234', role:'qc',         name:'Pinyo',      email:'pinyo@mail.com',    active:true  },
+  { username:'theeraphan', password:'1234', role:'manager',    name:'Theeraphan', email:'admin@mail.com',    active:true  },
+];
+
+// ================================================================
+// ROLE CONFIG
+// ================================================================
+const ROLE_CFG = {
+  reporter:   { label:'Production',    icon:'👷', bg:'rgba(59,130,246,0.12)',  color:'#93c5fd', border:'rgba(59,130,246,0.3)'  },
+  technician: { label:'Maintenance',   icon:'🔧', bg:'rgba(16,185,129,0.12)', color:'#6ee7b7', border:'rgba(16,185,129,0.3)'  },
+  qc:         { label:'QC/Supervisor', icon:'🔍', bg:'rgba(245,158,11,0.12)', color:'#fcd34d', border:'rgba(245,158,11,0.3)'  },
+  manager:    { label:'Manager',       icon:'👨‍💼', bg:'rgba(168,85,247,0.12)', color:'#d8b4fe', border:'rgba(168,85,247,0.3)'  },
+};
+
+// ================================================================
+// AVATAR COLOR
+// ================================================================
+const AV_COLORS = [
+  ['rgba(59,130,246,0.2)','#93c5fd'],
+  ['rgba(16,185,129,0.2)','#6ee7b7'],
+  ['rgba(168,85,247,0.2)','#d8b4fe'],
+  ['rgba(245,158,11,0.2)','#fcd34d'],
+  ['rgba(239,68,68,0.2)', '#fca5a5'],
+  ['rgba(96,165,250,0.2)','#bae6fd'],
+];
+function avatarColor(name) {
+  let h = 0;
+  for (let c of (name||'?')) h = (h * 31 + c.charCodeAt(0)) & 0xffff;
+  return AV_COLORS[h % AV_COLORS.length];
+}
+
+// ================================================================
+// LOAD
+// ================================================================
+function loadUsers() {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(res => { users = res || []; renderStats(); renderTable(); })
+      .withFailureHandler(() => { users = DEMO_USERS.map((u,i)=>({...u,rowId:i+2})); renderStats(); renderTable(); })
+      .getUsers();
+  } else {
+    setTimeout(() => {
+      users = DEMO_USERS.map((u,i) => ({ ...u, rowId: i+2 }));
+      renderStats(); renderTable();
+    }, 400);
+  }
+}
+
+// ================================================================
+// STATS
+// ================================================================
+function renderStats() {
+  const active   = users.filter(u => u.active === true || u.active === 'TRUE');
+  const inactive = users.filter(u => u.active !== true && u.active !== 'TRUE');
+  document.getElementById('sc-total').textContent    = users.length;
+  document.getElementById('sc-active').textContent   = active.length;
+  document.getElementById('sc-inactive').textContent = inactive.length;
+  document.getElementById('sc-reporter').textContent = users.filter(u=>u.role==='reporter').length;
+  document.getElementById('sc-tech').textContent     = users.filter(u=>u.role==='technician').length;
+  document.getElementById('sc-qcmgr').textContent    = users.filter(u=>u.role==='qc'||u.role==='manager').length;
+}
+
+// ================================================================
+// TABLE RENDER
+// ================================================================
+function setFilter(btn) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  filterRole = btn.dataset.filter;
+  renderTable();
+}
+
+function renderTable() {
+  const kw = (document.getElementById('searchInput').value || '').toLowerCase();
+  const tbody = document.getElementById('userTable');
+
+  let filtered = users.filter(u => {
+    const matchRole = filterRole === 'all' || u.role === filterRole;
+    const matchKw   = !kw ||
+      (u.name     || '').toLowerCase().includes(kw) ||
+      (u.username || '').toLowerCase().includes(kw) ||
+      (u.email    || '').toLowerCase().includes(kw);
+    return matchRole && matchKw;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5">🔍 ไม่พบผู้ใช้ที่ตรงกัน</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(u => {
+    const idx    = users.indexOf(u);
+    const rc     = ROLE_CFG[u.role] || ROLE_CFG.reporter;
+    const isActive = u.active === true || u.active === 'TRUE' || u.active === true;
+    const [avBg, avColor] = avatarColor(u.name || u.username);
+    const initials = (u.name || u.username || '?').slice(0,2).toUpperCase();
+
+    return `
+    <tr>
+      <td>
+        <div class="user-cell">
+          <div class="avatar" style="background:${avBg};color:${avColor}">${initials}</div>
+          <div>
+            <div class="user-name">${escHtml(u.name || '—')}</div>
+            <div class="user-uname">@${escHtml(u.username)}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="role-badge" style="background:${rc.bg};color:${rc.color};border-color:${rc.border}">
+          ${rc.icon} ${rc.label}
+        </span>
+      </td>
+      <td>
+        <div class="status-cell">
+          <span class="status-dot" style="background:${isActive?'#22c55e':'#ef4444'};
+            box-shadow:0 0 6px ${isActive?'rgba(34,197,94,0.5)':'rgba(239,68,68,0.5)'}"></span>
+          <span style="font-size:12px;color:${isActive?'#86efac':'#fca5a5'}">
+            ${isActive ? 'ใช้งานอยู่' : 'ปิดใช้งาน'}
+          </span>
+        </div>
+      </td>
+      <td style="color:var(--muted);font-size:12px">${escHtml(u.email || '—')}</td>
+      <td>
+        <div class="actions-cell" style="justify-content:center">
+          <button class="act-btn edit"   title="แก้ไข"          onclick="openEdit(${idx})">✏️</button>
+          <button class="act-btn pw"     title="เปลี่ยนรหัสผ่าน" onclick="openPwModal(${idx})">🔑</button>
+          <button class="act-btn toggle" title="${isActive?'ปิดใช้งาน':'เปิดใช้งาน'}" onclick="toggleActive(${idx})">
+            ${isActive ? '🚫' : '✅'}
+          </button>
+          <button class="act-btn del"   title="ลบ"              onclick="deleteUser(${idx})">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ================================================================
+// MODAL: ADD / EDIT
+// ================================================================
+let editingIdx = -1;
+
+function openModal() {
+  editingIdx = -1;
+  document.getElementById('modalTitle').textContent = '➕ เพิ่ม User ใหม่';
+  document.getElementById('f-name').value     = '';
+  document.getElementById('f-username').value = '';
+  document.getElementById('f-password').value = '';
+  document.getElementById('f-email').value    = '';
+  document.getElementById('f-active').value   = 'true';
+  document.getElementById('f-username').disabled = false;
+  document.getElementById('pwField').style.display = '';
+  document.querySelectorAll('.role-opt').forEach(b => b.className = 'role-opt');
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-name').focus(), 200);
+}
+
+function openEdit(idx) {
+  editingIdx = idx;
+  const u = users[idx];
+  document.getElementById('modalTitle').textContent = '✏️ แก้ไข User';
+  document.getElementById('f-name').value     = u.name     || '';
+  document.getElementById('f-username').value = u.username || '';
+  document.getElementById('f-email').value    = u.email    || '';
+  document.getElementById('f-active').value   = (u.active === true || u.active === 'TRUE') ? 'true' : 'false';
+  document.getElementById('f-username').disabled = true;
+  document.getElementById('pwField').style.display = 'none'; // เปลี่ยน pw แยก
+  // role
+  document.querySelectorAll('.role-opt').forEach(b => {
+    b.className = 'role-opt' + (b.dataset.role === u.role ? ` sel-${u.role}` : '');
+  });
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+function selectRole(btn) {
+  document.querySelectorAll('.role-opt').forEach(b => b.className = 'role-opt');
+  btn.className = `role-opt sel-${btn.dataset.role}`;
+}
+
+function getSelectedRole() {
+  const sel = document.querySelector('.role-opt[class*="sel-"]');
+  return sel ? sel.dataset.role : '';
+}
+
+function setSaveLoading(on) {
+  document.getElementById('btnSave').disabled       = on;
+  document.getElementById('saveSpinner').style.display = on ? 'block' : 'none';
+  document.getElementById('saveText').textContent      = on ? 'กำลังบันทึก...' : '💾 บันทึก';
+}
+
+function saveUser() {
+  const name     = document.getElementById('f-name').value.trim();
+  const username = document.getElementById('f-username').value.trim().toLowerCase();
+  const password = document.getElementById('f-password').value;
+  const email    = document.getElementById('f-email').value.trim();
+  const active   = document.getElementById('f-active').value === 'true';
+  const role     = getSelectedRole();
+
+  if (!name)                    return showErr('กรุณากรอกชื่อ');
+  if (!username)                return showErr('กรุณากรอก Username');
+  if (/\s/.test(username))      return showErr('Username ต้องไม่มีช่องว่าง');
+  if (!role)                    return showErr('กรุณาเลือก Role');
+  if (editingIdx === -1 && !password)              return showErr('กรุณากรอกรหัสผ่าน');
+  if (editingIdx === -1 && password.length < 4)    return showErr('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร');
+
+  // ตรวจ username ซ้ำ (เฉพาะ add)
+  if (editingIdx === -1 && users.some(u => u.username.toLowerCase() === username)) {
+    return showErr(`Username "${username}" มีอยู่แล้วในระบบ`);
+  }
+
+  setSaveLoading(true);
+
+  const payload = { name, username, role, email, active };
+  if (editingIdx === -1) payload.password = password;
+  if (editingIdx !== -1) payload.rowId    = users[editingIdx].rowId;
+
+  const fn = editingIdx === -1 ? 'addUser' : 'editUser';
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(res => {
+        setSaveLoading(false);
+        if (res && res.success) { closeModal(); showOk(editingIdx === -1 ? 'เพิ่ม User สำเร็จ' : 'แก้ไขสำเร็จ'); loadUsers(); }
+        else showErr(res?.message || 'เกิดข้อผิดพลาด');
+      })
+      .withFailureHandler(err => { setSaveLoading(false); showErr(err.message || 'เกิดข้อผิดพลาด'); })
+      [fn](payload);
+  } else {
+    // Demo mode
+    setTimeout(() => {
+      setSaveLoading(false);
+      if (editingIdx === -1) {
+        users.push({ ...payload, rowId: users.length + 2 });
+      } else {
+        const old = users[editingIdx];
+        users[editingIdx] = { ...old, name, role, email, active };
+      }
+      renderStats(); renderTable();
+      closeModal();
+      showOk(editingIdx === -1 ? 'เพิ่ม User สำเร็จ (Demo)' : 'แก้ไขสำเร็จ (Demo)');
+    }, 500);
+  }
+}
+
+// ================================================================
+// TOGGLE ACTIVE
+// ================================================================
+function toggleActive(idx) {
+  const u = users[idx];
+  const isActive = u.active === true || u.active === 'TRUE';
+  const newState = !isActive;
+  const label = newState ? 'เปิดใช้งาน' : 'ปิดใช้งาน';
+
+  Swal.fire({
+    title: `${label}บัญชี?`,
+    html: `<span style="color:#94a3b8">@${u.username}</span> (${u.name})`,
+    icon: newState ? 'question' : 'warning',
+    showCancelButton: true,
+    confirmButtonText: label,
+    cancelButtonText: 'ยกเลิก',
+    confirmButtonColor: newState ? '#22c55e' : '#ef4444',
+    background: '#1e293b', color: '#f1f5f9',
+  }).then(r => {
+    if (!r.isConfirmed) return;
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res?.success) { showOk(`${label}สำเร็จ`); loadUsers(); }
+          else showErr(res?.message || 'เกิดข้อผิดพลาด');
+        })
+        .withFailureHandler(err => showErr(err.message))
+        .toggleUserActive({ rowId: u.rowId, active: newState });
+    } else {
+      users[idx].active = newState;
+      renderStats(); renderTable();
+      showOk(`${label}สำเร็จ (Demo)`);
+    }
+  });
+}
+
+// ================================================================
+// DELETE
+// ================================================================
+function deleteUser(idx) {
+  const u = users[idx];
+  Swal.fire({
+    title: 'ลบผู้ใช้?',
+    html: `<span style="color:#fca5a5;font-family:monospace">@${u.username}</span><br><span style="color:#94a3b8;font-size:13px">การกระทำนี้ไม่สามารถย้อนกลับได้</span>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: '🗑️ ลบเลย',
+    cancelButtonText: 'ยกเลิก',
+    confirmButtonColor: '#ef4444',
+    background: '#1e293b', color: '#f1f5f9',
+  }).then(r => {
+    if (!r.isConfirmed) return;
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res?.success) { showOk('ลบสำเร็จ'); loadUsers(); }
+          else showErr(res?.message || 'เกิดข้อผิดพลาด');
+        })
+        .withFailureHandler(err => showErr(err.message))
+        .deleteUser({ rowId: u.rowId });
+    } else {
+      users.splice(idx, 1);
+      renderStats(); renderTable();
+      showOk('ลบสำเร็จ (Demo)');
+    }
+  });
+}
+
+// ================================================================
+// CHANGE PASSWORD MODAL
+// ================================================================
+function openPwModal(idx) {
+  const u = users[idx];
+  document.getElementById('pw-editIndex').value     = idx;
+  document.getElementById('pw-username-label').textContent = `${u.name} (@${u.username})`;
+  document.getElementById('pw-new').value     = '';
+  document.getElementById('pw-confirm').value = '';
+  document.getElementById('pwModalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('pw-new').focus(), 200);
+}
+function closePwModal() { document.getElementById('pwModalOverlay').classList.remove('open'); }
+function closePwModalOutside(e) { if (e.target === document.getElementById('pwModalOverlay')) closePwModal(); }
+
+function setPwLoading(on) {
+  document.getElementById('btnSavePw').disabled         = on;
+  document.getElementById('savePwSpinner').style.display = on ? 'block' : 'none';
+  document.getElementById('savePwText').textContent       = on ? 'กำลังบันทึก...' : '🔑 เปลี่ยนรหัสผ่าน';
+}
+
+function savePw() {
+  const idx     = parseInt(document.getElementById('pw-editIndex').value);
+  const newPw   = document.getElementById('pw-new').value;
+  const confirm = document.getElementById('pw-confirm').value;
+
+  if (!newPw)            return showErr('กรุณากรอกรหัสผ่านใหม่');
+  if (newPw.length < 4)  return showErr('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร');
+  if (newPw !== confirm)  return showErr('รหัสผ่านไม่ตรงกัน');
+
+  const u = users[idx];
+  setPwLoading(true);
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(res => {
+        setPwLoading(false);
+        if (res?.success) { closePwModal(); showOk('เปลี่ยนรหัสผ่านสำเร็จ'); }
+        else showErr(res?.message || 'เกิดข้อผิดพลาด');
+      })
+      .withFailureHandler(err => { setPwLoading(false); showErr(err.message); })
+      .changePassword({ rowId: u.rowId, password: newPw });
+  } else {
+    setTimeout(() => {
+      setPwLoading(false);
+      users[idx].password = newPw;
+      closePwModal();
+      showOk('เปลี่ยนรหัสผ่านสำเร็จ (Demo)');
+    }, 400);
+  }
+}
+
+// ================================================================
+// UTILS
+// ================================================================
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+function showOk(msg) {
+  Swal.fire({ icon:'success', title:msg, timer:1400, showConfirmButton:false,
+    background:'#1e293b', color:'#f1f5f9', iconColor:'#22c55e' });
+}
+function showErr(msg) {
+  Swal.fire({ icon:'error', title:'เกิดข้อผิดพลาด', text:msg,
+    confirmButtonColor:'#3b82f6', background:'#1e293b', color:'#f1f5f9' });
+}
+
+function goBack() {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(url => { window.top.location.href = url + '?page=main'; })
+      .getAppUrl();
+  } else {
+    history.back();
+  }
+}
+
+// ================================================================
+// INIT
+// ================================================================
+window.onload = loadUsers;
+</script>
+</body>
+</html>

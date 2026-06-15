@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-base:       #f1f5f9;
+      --bg-card:       #ffffff;
+      --bg-head:       #f8fafc;
+      --text-main:     #1e293b;
+      --text-muted:    #64748b;
+      --border:        #e2e8f0;
+      --nav-grad:      linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+      --heatmap-empty: #e2e8f0;
+    }
+    body.dark {
+      --bg-base:       #0a0f1e;
+      --bg-card:       #151f36;
+      --bg-head:       #0f172a;
+      --text-main:     #e2e8f0;
+      --text-muted:    #94a3b8;
+      --border:        #1e3050;
+      --nav-grad:      linear-gradient(135deg,#060c1a 0%,#0f172a 100%);
+      --heatmap-empty: #1e293b;
+    }
+    body { font-family:'Sarabun',sans-serif;margin:0;min-height:100vh;background:var(--bg-base);color:var(--text-main);-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s; }
+    .nav-gradient { background:var(--nav-grad); }
+    .card-enterprise { background:var(--bg-card);border:1px solid var(--border);border-radius:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.1);transition:background .3s,border-color .3s; }
+    .dark .card-enterprise { box-shadow:0 1px 6px rgba(0,0,0,.4); }
+    .stat-card { border-left:4px solid transparent; }
+    .stat-total      { border-left-color:#3b82f6; }
+    .stat-completed  { border-left-color:#10b981; }
+    .stat-inprogress { border-left-color:#3b82f6; }
+    .stat-pending    { border-left-color:#f59e0b; }
+    .stat-overdue    { border-left-color:#ef4444; }
+    .skeleton { background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:skeleton-shimmer 1.5s infinite;border-radius:4px; }
+    .dark .skeleton { background:linear-gradient(90deg,#1e293b 25%,#0f172a 50%,#1e293b 75%);background-size:200% 100%; }
+    @keyframes skeleton-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .stat-refreshing{opacity:.55;transition:opacity .3s}.stat-loaded{opacity:1;transition:opacity .3s}
+    @keyframes pulse-glow-amber{0%,100%{box-shadow:0 0 0 0 rgba(251,146,60,.7);background-color:#fed7aa}50%{box-shadow:0 0 0 8px rgba(251,146,60,0);background-color:#fb923c}}
+    @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2)}}
+    @keyframes shine{to{left:100%}}
+    .status-pending-original{animation:pulse-glow-amber 2s infinite;transition:all .3s}
+    .status-pending-dot{animation:pulse-dot 1.5s infinite}
+    .status-inprogress-original{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;position:relative;overflow:hidden;}
+    .status-inprogress-original::after{content:"";position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shine 2s infinite;}
+    @keyframes pulse-glow-red{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+    .status-qcfail-original{animation:pulse-glow-red 2s infinite;}
+    .custom-scrollbar::-webkit-scrollbar{height:4px;width:4px}.custom-scrollbar::-webkit-scrollbar-track{background:var(--bg-base)}.custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+    input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed;background:var(--bg-head);}
+    #refresh-ring-svg circle.ring-track{stroke:#334155;fill:none}
+    #refresh-ring-svg circle.ring-fill{fill:none;stroke:#22d3ee;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+    .insight-bar-wrap{margin-top:6px}.insight-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px}.insight-bar-label{width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#475569;font-weight:600}.insight-bar-track{flex:1;background:#e2e8f0;border-radius:4px;height:8px}.insight-bar-fill{height:8px;border-radius:4px;background:#3b82f6;transition:width .5s}.insight-bar-count{width:32px;text-align:right;color:#1e40af;font-weight:700}
+    .dark .insight-bar-label{color:#94a3b8}.dark .insight-bar-track{background:#1e293b}.dark .insight-bar-count{color:#60a5fa}
+    .heatmap-cell{width:12px;height:12px;border-radius:2px;background:var(--heatmap-empty);transition:transform .15s;position:relative;cursor:default;}
+    .heatmap-cell:hover{transform:scale(1.4);z-index:10}
+    .heatmap-cell[data-count="0"]{background:var(--heatmap-empty)}.heatmap-cell[data-level="1"]{background:#bfdbfe}.heatmap-cell[data-level="2"]{background:#60a5fa}.heatmap-cell[data-level="3"]{background:#2563eb}.heatmap-cell[data-level="4"]{background:#1e3a8a}
+    .dark .heatmap-cell[data-level="1"]{background:#1e3a5a}.dark .heatmap-cell[data-level="2"]{background:#1d4ed8}.dark .heatmap-cell[data-level="3"]{background:#2563eb}.dark .heatmap-cell[data-level="4"]{background:#93c5fd}
+    .timeline-item{display:flex;gap:12px;align-items:flex-start;position:relative}.timeline-item::before{content:"";position:absolute;left:15px;top:30px;width:2px;bottom:-8px;background:var(--border)}.timeline-item:last-child::before{display:none}
+    .timeline-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;border:2px solid var(--border);}
+    .notif-badge{display:inline-flex;align-items:center;justify-content:center;background:#ef4444;color:#fff;border-radius:9999px;font-size:9px;font-weight:700;min-width:16px;height:16px;padding:0 4px;margin-left:4px;vertical-align:middle;animation:pulse-dot 2s infinite;}
+    .dark input,.dark select,.dark textarea{background:var(--bg-head) !important;color:var(--text-main) !important;border-color:var(--border) !important;}
+    .dark .bg-white{background:var(--bg-card) !important}.dark .bg-slate-50{background:var(--bg-head) !important}.dark .bg-slate-100{background:#1e293b !important}.dark .text-slate-700{color:var(--text-main) !important}.dark .text-slate-600{color:var(--text-muted) !important}.dark .text-slate-500{color:var(--text-muted) !important}.dark .text-slate-400{color:#64748b !important}.dark .border-slate-100{border-color:var(--border) !important}.dark .border-slate-200{border-color:var(--border) !important}.dark .divide-slate-100>*{border-color:var(--border) !important}.dark .hover\:bg-slate-50:hover{background:#1e293b !important}.dark .bg-blue-50{background:#0f1f3a !important}.dark .bg-red-50{background:#1f0f0f !important}
+    .dark .bg-red-50\/60{background:#1f0808 !important}
+    .filter-select{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:.5rem;padding:.4rem .75rem;font-size:.8rem;outline:none;font-family:'Sarabun',sans-serif;}
+    .filter-input{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:.5rem;padding:.4rem .75rem;font-size:.8rem;outline:none;font-family:'Sarabun',sans-serif;width:130px;}
+    .filter-input:focus,.filter-select:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
+    .overdue-row{background:#fef2f2 !important}.dark .overdue-row{background:#1f0f0f !important}
+    input[type="number"]{-moz-appearance:textfield;}
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+    #cost-total-display{transition:all .3s;}
+    .dark #cost-total-display{background:#0d2318 !important;border-color:#166534 !important;color:#34d399 !important;}
+    .dark .bg-emerald-50{background:#0a1f12 !important;}
+    .dark .bg-emerald-50\/60{background:#0a1f12 !important;}
+    .dark #cost-total-parts{color:#34d399;}
+    .dark #cost-total-labor{color:#22d3ee;}
+    .dark #cost-total-grand{color:#a78bfa;}
+    .cost-bar{height:4px;background:#e2e8f0;border-radius:4px;margin-top:4px;}
+    .cost-bar-fill{height:4px;border-radius:4px;background:linear-gradient(90deg,#10b981,#059669);transition:width .5s;}
+    @media (max-width:640px) {
+      .card-enterprise{border-radius:.5rem;padding:1rem !important}
+      input,select,textarea{font-size:16px !important}
+      .nav-gradient{padding:.75rem !important}
+      h1{font-size:1.25rem !important}
+      .heatmap-cell{width:9px;height:9px}
+    }
+    @media print {
+      @page{size:A4 portrait;margin:0}
+      body{background:white;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .no-print{display:none !important}.print-only{display:block !important}
+      .print-page{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;width:210mm;height:296mm;padding:3mm 8mm;box-sizing:border-box;page-break-after:always;}
+      .print-page:last-child{page-break-after:auto}
+      .form-instance{width:100%;height:47%;display:flex;flex-direction:column;justify-content:flex-start;margin-bottom:10mm;}
+      .print-table{width:100%;border-collapse:collapse !important;border:1.5px solid black !important;font-family:'Sarabun',sans-serif;font-size:11px;table-layout:fixed;}
+      .print-table td,.print-table th{border:1px solid black !important;padding:4px 6px !important;word-wrap:break-word}
+      .print-label{font-weight:bold;font-size:10px;background:#f9f9f9 !important;width:15%}
+      .print-header{text-align:center;font-weight:bold;background:#eee !important;font-size:12px;height:18px}
+      .print-no-border{border:none !important}
+    }
+  </style>
+</head>
+<body>
+
+<div class="no-print">
+  <!-- ══ Navigation ══ -->
+  <nav class="nav-gradient shadow-xl text-white p-3 md:p-4 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-2 md:gap-3">
+        <div class="bg-blue-500 p-1.5 md:p-2 rounded-lg shadow-inner">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight">MOLD<span class="text-blue-400">SYNC</span> <span class="text-slate-400 font-light">PRO</span></h1>
+      </div>
+      <div class="flex flex-row flex-wrap justify-center md:justify-end gap-2 text-xs md:text-sm w-full md:w-auto">
+        <button onclick="switchView('main')"    id="tab-main"    class="bg-blue-700 hover:bg-blue-600 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap shadow-sm">📝 ฟอร์ม</button>
+        <button onclick="switchView('history')" id="tab-history" class="bg-transparent hover:bg-blue-800 border border-blue-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap">🕒 ประวัติ</button>
+        <button onclick="switchView('dash')"    id="tab-dash"    class="bg-transparent hover:bg-blue-800 border border-blue-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap">📊 แดชบอร์ด<span id="overdue-badge" class="notif-badge hidden">0</span></button>
+        <button onclick="openDashboard()"       id="tab-ai-dash" class="bg-transparent hover:bg-emerald-700 border border-emerald-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap">🤖 AI Dashboard</button>
+        <button onclick="openMonthlyReport()" id="tab-monthly"
+  class="bg-transparent hover:bg-indigo-800 border border-indigo-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap">
+  📄 Monthly Report
+</button>
+        <button onclick="openMoldRecords()" id="tab-mold"
+  class="bg-transparent hover:bg-violet-800 border border-violet-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap">
+  📋 Mold Records
+</button>
+        <button onclick="toggleDarkMode()" id="btn-darkmode"     class="bg-transparent hover:bg-slate-700 border border-slate-500 px-3 py-2 rounded-full font-semibold transition text-white whitespace-nowrap" title="Dark Mode">🌙</button>
+        <button onclick="clearForm(); switchView('main');"        class="bg-green-500 hover:bg-green-400 text-white px-3 md:px-5 py-2 rounded-full font-semibold shadow-md transition border border-green-400 flex-1 md:flex-none text-center whitespace-nowrap">+ แจ้งซ่อมใหม่</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ Session Bar ══ -->
+  <div class="bg-white border-b border-slate-200 px-4 py-2 shadow-sm dark-session">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider">ผู้ใช้งาน:</span>
+        <span id="displayName" class="text-sm font-bold text-slate-700 truncate max-w-[150px] sm:max-w-none"></span>
+        <span id="displayRole" class="text-[10px] px-2 py-1 rounded-full font-semibold"></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="auto-refresh-indicator" class="hidden items-center gap-2">
+          <div class="relative flex items-center justify-center" style="width:28px;height:28px;">
+            <svg id="refresh-ring-svg" width="28" height="28" viewBox="0 0 28 28" style="transform:rotate(-90deg);">
+              <circle class="ring-track" cx="14" cy="14" r="11" stroke-width="2.5"/>
+              <circle class="ring-fill"  cx="14" cy="14" r="11" stroke-width="2.5" id="refresh-ring-circle" stroke-dasharray="69.12" stroke-dashoffset="0"/>
+            </svg>
+            <span id="refresh-countdown" class="absolute text-[9px] font-black text-cyan-300" style="line-height:1;">30</span>
+          </div>
+          <span class="text-[10px] text-slate-400 hidden sm:inline">Auto-refresh</span>
+          <button onclick="toggleAutoRefresh()" id="refresh-toggle-btn" class="text-[10px] px-2 py-0.5 rounded border border-slate-600 text-slate-400 hover:text-cyan-300 hover:border-cyan-400 transition font-bold">⏸</button>
+        </div>
+        <button onclick="doLogout()" class="text-xs text-red-500 hover:text-red-700 font-semibold transition">🚪 ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+  <input type="hidden" id="userRole" value="">
+
+  <!-- ══════════════════════════════════════════
+       VIEW: FORM
+  ══════════════════════════════════════════ -->
+  <div id="view-main" class="max-w-4xl mx-auto mt-4 md:mt-6 px-3 md:px-4 pb-10">
+    <div class="card-enterprise p-4 md:p-6">
+      <div class="flex justify-between items-center mb-4 md:mb-6 border-b border-slate-100 pb-3 md:pb-4">
+        <h2 class="text-base md:text-lg font-bold flex items-center gap-2" id="formTitle">📝 ข้อมูลใบแจ้งซ่อม</h2>
+        <span id="ticketIdDisplay" class="text-[10px] md:text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100 hidden"></span>
+      </div>
+      <form id="modernForm" class="space-y-4 md:space-y-5 text-sm">
+        <input type="hidden" id="ui-rowId" name="rowId">
+        <input type="hidden" id="ui-id"    name="id">
+
+        <!-- Section 1 -->
+        <div class="space-y-2 md:space-y-3">
+          <h3 class="font-bold text-slate-500 uppercase text-[10px] md:text-xs tracking-wider border-l-4 border-slate-300 pl-2">ส่วนที่ 1: การแจ้งปัญหา</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 bg-slate-50 p-3 md:p-4 rounded-lg border border-slate-200">
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Part Name <span class="text-red-500">*</span></label><input type="text" name="partName" id="ui-partName" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none" oninput="this.value=this.value.toUpperCase()"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Part No.</label><input type="text" name="partNo" id="ui-partNo" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Model</label><input type="text" name="model" id="ui-model" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none" oninput="this.value=this.value.toUpperCase()"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Date <span class="text-red-500">*</span></label><input type="text" name="date" id="ui-date" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none bg-white" placeholder="dd/mm/yyyy" data-input></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Customer <span class="text-red-500">*</span></label><input type="text" name="customer" id="ui-customer" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none" oninput="this.value=this.value.toUpperCase()"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Process</label><input type="text" name="process" id="ui-process" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none" oninput="this.value=this.value.toUpperCase()"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Step</label><input type="text" name="step" id="ui-step" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none"></div>
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">ระดับความเร่งด่วน</label><select name="urgency" id="ui-urgency" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none bg-white"><option value="ปกติ">🟢 ปกติ (Normal)</option><option value="ด่วน">🟡 ด่วน (Urgent)</option><option value="ด่วนมาก">🔴 ด่วนมาก (Very Urgent)</option></select></div>
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Problem Detail</label><textarea name="problem" id="ui-problem" rows="2" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none"></textarea></div>
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Reporter <span class="text-red-500">*</span></label><input type="text" name="reporter" id="ui-reporter" class="w-full border border-slate-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none"></div>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="space-y-2 md:space-y-3">
+          <h3 class="font-bold text-blue-700 uppercase text-[10px] md:text-xs tracking-wider border-l-4 border-blue-500 pl-2">ส่วนที่ 2: รายงานการซ่อม (ช่าง)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 bg-blue-50 p-3 md:p-4 rounded-lg border border-blue-100">
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Repair Date</label><input type="text" name="repairDate" id="ui-repairDate" class="w-full border border-blue-200 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none bg-white" placeholder="dd/mm/yyyy" data-input></div>
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Estimate Repair Date</label><input type="text" name="estimateRepairDate" id="ui-estimateRepairDate" class="w-full border border-blue-200 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none bg-white" placeholder="dd/mm/yyyy" data-input></div>
+            <div class="col-span-1 md:col-span-2"><label class="block font-semibold text-slate-600 mb-1">Repair Detail</label><textarea name="repairDetail" id="ui-repairDetail" rows="3" class="w-full border border-blue-200 rounded-md p-2 focus:ring-2 focus:ring-blue-500 outline-none"></textarea></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Start Time</label><input type="text" name="start" id="ui-start" data-time class="w-full border border-blue-200 rounded-md p-2 outline-none bg-white" placeholder="HH:MM"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">End Time</label><input type="text" name="end" id="ui-end" data-time class="w-full border border-blue-200 rounded-md p-2 outline-none bg-white" placeholder="HH:MM"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Operator</label><input type="text" name="operator" id="ui-operator" class="w-full border border-blue-200 rounded-md p-2 outline-none"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Chief</label><input type="text" name="chief" id="ui-chief" class="w-full border border-blue-200 rounded-md p-2 outline-none"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Manager</label><input type="text" name="manager" id="ui-manager" class="w-full border border-blue-200 rounded-md p-2 outline-none"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">QC Approve</label><input type="text" name="qcApprove" id="ui-qcApprove" class="w-full border border-blue-200 rounded-md p-2 outline-none"></div>
+
+            <!-- Cost Fields -->
+            <div class="col-span-1 md:col-span-2 mt-1 border-t border-blue-200 pt-3">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider border-l-4 border-emerald-500 pl-2">💰 ต้นทุนการซ่อม</span>
+                <span id="cost-total-display" class="ml-auto text-xs font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 transition-all">รวม: ฿0</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 md:gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1 text-xs">💎 ค่าอะไหล่ (บาท)</label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400 text-xs font-bold pointer-events-none">฿</span>
+                    <input type="number" name="partsCost" id="ui-partsCost" min="0" step="0.01"
+                           class="w-full border border-blue-200 rounded-md pl-6 pr-2 py-2 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                           placeholder="0.00" oninput="updateCostTotal()">
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1 text-xs">👷 ค่าแรง (บาท)</label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400 text-xs font-bold pointer-events-none">฿</span>
+                    <input type="number" name="laborCost" id="ui-laborCost" min="0" step="0.01"
+                           class="w-full border border-blue-200 rounded-md pl-6 pr-2 py-2 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                           placeholder="0.00" oninput="updateCostTotal()">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- QC ตรวจไม่ผ่าน -->
+            <div class="col-span-1 md:col-span-2 mt-1 border-t border-red-200 pt-3">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-[10px] font-bold text-red-700 uppercase tracking-wider border-l-4 border-red-500 pl-2">❌ QC ตรวจไม่ผ่าน</span>
+                <span class="text-[10px] text-slate-400">(กรอกเมื่อตรวจไม่ผ่าน — ระบบจะคืนสถานะให้ซ่อมใหม่)</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1 text-xs">🔍 ผู้ตรวจ (QC Reject By)</label>
+                  <input type="text" name="qcFail" id="ui-qcFail"
+                         class="w-full border border-red-200 rounded-md p-2 focus:ring-2 focus:ring-red-400 outline-none text-sm"
+                         placeholder="ชื่อ QC ที่ตรวจไม่ผ่าน">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1 text-xs">📝 เหตุผลที่ไม่ผ่าน (Reject Reason)</label>
+                  <input type="text" name="qcFailReason" id="ui-qcFailReason"
+                         class="w-full border border-red-200 rounded-md p-2 focus:ring-2 focus:ring-red-400 outline-none text-sm"
+                         placeholder="ระบุเหตุผล...">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-2">
+          <button type="button" onclick="saveData()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-xl font-bold shadow-md transition active:scale-95">💾 บันทึกข้อมูล</button>
+          <button type="button" onclick="printForm()" id="btnPrint" class="hidden w-full bg-[#1a1a1a] hover:bg-black text-white py-3 rounded-xl font-bold shadow-md transition active:scale-95">🖨️ พิมพ์ใบแจ้งซ่อม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       VIEW: HISTORY
+  ══════════════════════════════════════════ -->
+  <div id="view-history" class="hidden max-w-7xl mx-auto mt-4 md:mt-6 px-3 md:px-4 pb-10">
+    <div class="card-enterprise">
+      <div class="p-4 md:p-5 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-50/50 gap-3 md:gap-4">
+        <h2 class="text-base md:text-lg font-bold flex items-center gap-2">🕒 ประวัติการแจ้งซ่อม</h2>
+        <div class="flex flex-col sm:flex-row gap-2 md:gap-3 w-full md:w-auto items-center">
+          <div class="relative w-full md:w-64 lg:w-72">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">🔍</span>
+            <input type="text" id="searchInput" oninput="searchHistory()" placeholder="ค้นหา Ticket ID, Part Name..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none text-sm transition-all shadow-sm">
+          </div>
+          <button onclick="printSelectedTickets()" class="w-full sm:w-auto text-xs md:text-sm bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-full font-semibold shadow transition flex justify-center items-center gap-1 whitespace-nowrap active:scale-95">🖨️ พิมพ์ที่เลือก</button>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="md:hidden absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent pointer-events-none z-10"></div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-sm text-left min-w-[600px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] md:text-[11px] tracking-wider font-bold border-b border-slate-200">
+              <tr>
+                <th class="p-3 md:p-4 text-center w-10 md:w-12"><input type="checkbox" id="selectAll" onchange="toggleAll(this)" class="w-4 h-4 rounded border-slate-300 text-blue-600"></th>
+                <th class="p-3 md:p-4">Ticket ID</th>
+                <th class="p-3 md:p-4">Part Name</th>
+                <th class="p-3 md:p-4">Part No.</th>
+                <th class="p-3 md:p-4 text-center">ความเร่งด่วน</th>
+                <th class="p-3 md:p-4 text-center">สถานะ</th>
+                <th class="p-3 md:p-4 text-center">วันที่ประเมินซ่อมเสร็จ</th>
+              </tr>
+            </thead>
+            <tbody id="history-body" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="p-12 text-center text-slate-400 italic">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       VIEW: DASHBOARD
+  ══════════════════════════════════════════ -->
+  <div id="view-dash" class="hidden max-w-7xl mx-auto mt-4 md:mt-6 px-3 md:px-4 pb-10 space-y-4 md:space-y-5">
+
+    <!-- ① FILTER BAR -->
+    <div class="card-enterprise p-3 md:p-4">
+      <div class="flex flex-wrap gap-2 md:gap-3 items-end">
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Customer</label>
+          <select id="filter-customer" class="filter-select" onchange="applyDashboardFilters()"><option value="">ทั้งหมด</option></select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Process</label>
+          <select id="filter-process" class="filter-select" onchange="applyDashboardFilters()"><option value="">ทั้งหมด</option></select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ประจำเดือน</label>
+          <input type="month" id="filter-month" class="filter-input" onchange="syncMonthToDates()">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">จากวันที่</label>
+          <input type="text" id="filter-date-from" class="filter-input" placeholder="dd/mm/yyyy" data-fp-filter>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ถึงวันที่</label>
+          <input type="text" id="filter-date-to" class="filter-input" placeholder="dd/mm/yyyy" data-fp-filter>
+        </div>
+        <button onclick="applyDashboardFilters()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-lg font-bold transition active:scale-95">🔍 กรอง</button>
+        <button onclick="clearDashboardFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-4 py-2 rounded-lg font-bold transition active:scale-95">✕ ล้าง</button>
+        <div class="flex-1"></div>
+        <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-lg font-bold transition active:scale-95 flex items-center gap-1">📥 Export CSV</button>
+      </div>
+    </div>
+
+    <!-- ② SLA OVERDUE + REPEAT REPAIR + AI INSIGHT -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+      <div class="card-enterprise p-4 md:p-5 border-l-4 border-red-500 bg-red-50">
+        <h3 class="text-sm font-bold text-red-800 flex items-center gap-2 mb-3">🚨 งานเกินกำหนด (SLA Overdue)<span id="overdue-count-badge" class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-bold">0</span></h3>
+        <div id="overdue-list" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar"><p class="text-xs text-slate-400 italic">กำลังตรวจสอบ...</p></div>
+      </div>
+      <div class="card-enterprise p-4 md:p-5 border-l-4 border-orange-400">
+        <h3 class="text-sm font-bold text-orange-800 flex items-center gap-2 mb-3">⚠️ ซ่อมซ้ำ (ใน 15 วัน)</h3>
+        <div id="repeat-repair-list" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar"><p class="text-xs text-slate-400 italic">กำลังตรวจสอบประวัติ...</p></div>
+      </div>
+      <div class="card-enterprise p-4 md:p-5 border-l-4 border-blue-600">
+        <h3 class="text-sm font-bold text-blue-800 flex items-center gap-2 mb-2">💡 AI วิเคราะห์อาการเสีย</h3>
+        <div id="ai-insight-text" class="text-xs md:text-sm text-slate-600 leading-relaxed">กำลังประมวลผล...</div>
+      </div>
+    </div>
+
+    <!-- ③ STAT CARDS -->
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4">
+      <div id="stat-card-total"      class="card-enterprise p-4 md:p-5 stat-card stat-total"><p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">📋 ทั้งหมด</p><p class="text-2xl md:text-3xl font-black mt-1" id="dash-total"><span class="skeleton inline-block w-10 h-7">&nbsp;</span></p></div>
+      <div id="stat-card-completed"  class="card-enterprise p-4 md:p-5 stat-card stat-completed"><p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">✅ เสร็จสิ้น</p><p class="text-2xl md:text-3xl font-black text-green-600 mt-1" id="dash-completed"><span class="skeleton inline-block w-10 h-7">&nbsp;</span></p></div>
+      <div id="stat-card-inprogress" class="card-enterprise p-4 md:p-5 stat-card stat-inprogress"><p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">🔧 กำลังซ่อม</p><p class="text-2xl md:text-3xl font-black text-blue-600 mt-1" id="dash-inprogress"><span class="skeleton inline-block w-10 h-7">&nbsp;</span></p></div>
+      <div id="stat-card-pending"    class="card-enterprise p-4 md:p-5 stat-card stat-pending"><p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">⏳ รอซ่อม</p><p class="text-2xl md:text-3xl font-black text-amber-600 mt-1" id="dash-pending"><span class="skeleton inline-block w-10 h-7">&nbsp;</span></p></div>
+      <div id="stat-card-qcfail"     class="card-enterprise p-4 md:p-5 stat-card stat-overdue"><p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">❌ QC ไม่ผ่าน</p><p class="text-2xl md:text-3xl font-black text-red-600 mt-1" id="dash-qcfail"><span class="skeleton inline-block w-10 h-7">&nbsp;</span></p></div>
+      <div class="card-enterprise p-4 md:p-5 flex flex-col items-center justify-center" style="min-height:120px;">
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-2">🎯 Completion Rate</p>
+        <div style="position:relative;width:90px;height:90px;">
+          <canvas id="completionDonut"></canvas>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><span id="completion-pct" class="text-lg font-black text-slate-800">0%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cost Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+      <div class="card-enterprise p-4 md:p-5 border-l-4 border-emerald-500">
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">💎 ค่าอะไหล่รวม</p>
+        <p class="text-2xl md:text-3xl font-black text-emerald-600 mt-1" id="cost-total-parts">฿0</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">Parts Cost (สะสม)</p>
+      </div>
+      <div class="card-enterprise p-4 md:p-5 border-l-4 border-cyan-500">
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">👷 ค่าแรงรวม</p>
+        <p class="text-2xl md:text-3xl font-black text-cyan-600 mt-1" id="cost-total-labor">฿0</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">Labor Cost (สะสม)</p>
+      </div>
+      <div class="card-enterprise p-4 md:p-5 border-l-4 border-violet-500">
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">💰 ต้นทุนรวมทั้งหมด</p>
+        <p class="text-2xl md:text-3xl font-black text-violet-600 mt-1" id="cost-total-grand">฿0</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">Grand Total</p>
+      </div>
+    </div>
+
+    <!-- Monthly + MTTR Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
+      <div class="card-enterprise p-4 md:p-6">
+        <h3 class="text-base font-bold mb-4">📊 สรุปผลการซ่อมรายเดือน</h3>
+        <div class="h-64 md:h-72 w-full" style="position:relative;"><canvas id="monthlyChart"></canvas></div>
+      </div>
+      <div class="card-enterprise p-4 md:p-6">
+        <h3 class="text-base font-bold mb-4">📈 MTTR Trend รายเดือน (นาที)</h3>
+        <div class="h-64 md:h-72 w-full" style="position:relative;"><canvas id="mttrTrendChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Cost Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
+      <div class="card-enterprise p-4 md:p-6">
+        <h3 class="text-base font-bold mb-1 flex items-center gap-2">💰 ต้นทุนซ่อมรายเดือน <span class="text-[10px] text-slate-400 font-normal">(ค่าอะไหล่ + ค่าแรง)</span></h3>
+        <div class="h-64 md:h-72 w-full" style="position:relative;"><canvas id="costMonthlyChart"></canvas></div>
+      </div>
+      <div class="card-enterprise p-4 md:p-6">
+        <h3 class="text-base font-bold mb-1">🏭 ต้นทุนแยกตาม Customer</h3>
+        <div class="h-64 md:h-72 w-full" style="position:relative;"><canvas id="costCustomerChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Pie Charts -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+      <div class="card-enterprise p-4 md:p-5"><h3 class="text-sm font-bold mb-3">🏭 Customer Breakdown</h3><div style="position:relative;height:220px;"><canvas id="customerChart"></canvas></div></div>
+      <div class="card-enterprise p-4 md:p-5"><h3 class="text-sm font-bold mb-3">🚦 Urgency Distribution</h3><div style="position:relative;height:220px;"><canvas id="urgencyChart"></canvas></div></div>
+      <div class="card-enterprise p-4 md:p-5"><h3 class="text-sm font-bold mb-3">👷 Technician Workload</h3><div style="position:relative;height:220px;"><canvas id="technicianChart"></canvas></div></div>
+    </div>
+
+    <!-- Activity + Heatmap -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
+      <div class="card-enterprise p-4 md:p-5">
+        <h3 class="text-sm font-bold mb-4 flex items-center gap-2">⚡ กิจกรรมล่าสุด</h3>
+        <div id="activity-timeline" class="space-y-3"><p class="text-xs text-slate-400 italic">กำลังโหลด...</p></div>
+      </div>
+      <div class="card-enterprise p-4 md:p-5">
+        <h3 class="text-sm font-bold mb-3 flex items-center justify-between">
+          <span>📅 Heatmap วันที่แจ้งซ่อม (90 วัน)</span>
+          <div class="flex items-center gap-1 text-[9px] text-slate-400">
+            <span>น้อย</span>
+            <div class="w-2.5 h-2.5 rounded-sm" style="background:var(--heatmap-empty)"></div>
+            <div class="w-2.5 h-2.5 rounded-sm" style="background:#bfdbfe"></div>
+            <div class="w-2.5 h-2.5 rounded-sm" style="background:#60a5fa"></div>
+            <div class="w-2.5 h-2.5 rounded-sm" style="background:#2563eb"></div>
+            <div class="w-2.5 h-2.5 rounded-sm" style="background:#1e3a8a"></div>
+            <span>มาก</span>
+          </div>
+        </h3>
+        <div id="calendar-heatmap" class="overflow-x-auto custom-scrollbar">
+          <div class="flex gap-1" id="heatmap-grid" style="min-width:fit-content;padding-bottom:4px;"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-1 text-[9px]" id="heatmap-legend-months"></div>
+      </div>
+    </div>
+
+    <!-- MTTR Table -->
+    <div class="card-enterprise overflow-hidden">
+      <div class="p-4 md:p-5 border-b border-slate-100 bg-slate-50/50"><h3 class="text-base font-bold">⏱️ สถิติการเสียบ่อยและ MTTR</h3></div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-sm text-left min-w-[400px]">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider font-bold">
+            <tr>
+              <th class="p-3 md:p-4">Part Name / No.</th>
+              <th class="p-3 md:p-4 text-center">ครั้ง</th>
+              <th class="p-3 md:p-4 text-center">เวลารวม (สุทธิ)</th>
+              <th class="p-3 md:p-4 text-center">เฉลี่ย (MTTR)</th>
+            </tr>
+          </thead>
+          <tbody id="dash-top-parts-body" class="divide-y divide-slate-100 text-xs md:text-sm">
+            <tr><td colspan="4" class="p-8 text-center text-slate-400 italic">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cost by Part Table -->
+    <div class="card-enterprise overflow-hidden">
+      <div class="p-4 md:p-5 border-b border-slate-100 bg-emerald-50/60 flex justify-between items-center">
+        <h3 class="text-base font-bold text-emerald-800">💎 ต้นทุนแยกตาม Part (Top 10)</h3>
+        <span class="text-[10px] text-slate-400">เรียงจากค่าใช้จ่ายสูงสุด</span>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-sm text-left min-w-[560px]">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider font-bold">
+            <tr>
+              <th class="p-3 md:p-4">Part Name / No.</th>
+              <th class="p-3 md:p-4 text-center">ครั้งซ่อม</th>
+              <th class="p-3 md:p-4 text-right">ค่าอะไหล่</th>
+              <th class="p-3 md:p-4 text-right">ค่าแรง</th>
+              <th class="p-3 md:p-4 text-right">รวม</th>
+              <th class="p-3 md:p-4 text-right">เฉลี่ย/ครั้ง</th>
+            </tr>
+          </thead>
+          <tbody id="cost-by-part-body" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="p-8 text-center text-slate-400 italic">กำลังโหลด...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QC ไม่ผ่าน Table -->
+    <div class="card-enterprise overflow-hidden">
+      <div class="p-4 md:p-5 border-b border-slate-100 bg-red-50/60 flex justify-between items-center">
+        <h3 class="text-base font-bold text-red-800 flex items-center gap-2">❌ รายการ QC ตรวจไม่ผ่าน <span id="qcfail-count-badge" class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-bold">0</span></h3>
+        <span class="text-[10px] text-slate-400">รอซ่อมใหม่</span>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-sm text-left min-w-[600px]">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider font-bold">
+            <tr>
+              <th class="p-3 md:p-4">Ticket ID</th>
+              <th class="p-3 md:p-4">Part Name / No.</th>
+              <th class="p-3 md:p-4 text-center">วันที่แจ้ง</th>
+              <th class="p-3 md:p-4">QC Reject By</th>
+              <th class="p-3 md:p-4">เหตุผล</th>
+              <th class="p-3 md:p-4 text-center">ความเร่งด่วน</th>
+            </tr>
+          </thead>
+          <tbody id="qcfail-body" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="p-8 text-center text-slate-400 italic">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pending Table -->
+    <div class="card-enterprise overflow-hidden">
+      <div class="p-4 md:p-5 border-b border-slate-100 bg-slate-50/50">
+        <h3 class="text-base font-bold flex justify-between items-center"><span>⏳ งานที่รอดำเนินการ</span><span class="text-xs font-normal text-slate-500">เรียงตามความเร่งด่วน</span></h3>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-sm text-left min-w-[600px]">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider font-bold">
+            <tr>
+              <th class="p-3 md:p-4">Ticket ID</th>
+              <th class="p-3 md:p-4">Part Name / No.</th>
+              <th class="p-3 md:p-4 text-center">วันที่แจ้ง</th>
+              <th class="p-3 md:p-4 text-center">ความเร่งด่วน</th>
+              <th class="p-3 md:p-4 text-center">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="dash-pending-body" class="divide-y divide-slate-100">
+            <tr><td colspan="5" class="p-8 text-center text-slate-400 italic">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end view-dash -->
+</div><!-- end .no-print -->
+
+<div class="print-only hidden" id="printArea"></div>
+
+<script>
+/* ================================================================
+   COL MAPPING
+================================================================ */
+const COL = Object.freeze({
+  id:0,partName:1,partNo:2,customer:3,date:4,
+  process:5,step:6,problem:7,reporter:8,repairDetail:9,
+  start:10,end:11,operator:12,chief:13,manager:14,
+  repairDate:15,urgency:16,qcApprove:17,estimateRepairDate:18,model:19,
+  partsCost:20,laborCost:21,qcFail:22,qcFailReason:23,
+});
+
+const FORM_SECTIONS = {
+  section1:  ['ui-partName','ui-partNo','ui-date','ui-customer','ui-process','ui-step','ui-urgency','ui-problem','ui-reporter','ui-model'],
+  section2:  ['ui-repairDate','ui-estimateRepairDate','ui-repairDetail','ui-start','ui-end','ui-operator','ui-chief','ui-manager','ui-partsCost','ui-laborCost'],
+  sectionQC: ['ui-qcApprove','ui-qcFail','ui-qcFailReason'],
+  sectionAll:['ui-partName','ui-partNo','ui-model','ui-date','ui-customer','ui-process','ui-step','ui-urgency','ui-problem','ui-reporter',
+              'ui-repairDate','ui-estimateRepairDate','ui-repairDetail','ui-start','ui-end','ui-operator','ui-chief','ui-manager','ui-qcApprove',
+              'ui-partsCost','ui-laborCost','ui-qcFail','ui-qcFailReason'],
+};
+
+let globalHistoryData   = [];
+let filteredDashData    = [];
+let myChart             = null;
+let dashCharts          = {};
+let historyLoaded       = false;
+let historyLoadPromise  = null;
+let isDarkMode          = false;
+
+/* ================================================================
+   SESSION HELPERS
+   ----------------------------------------------------------------
+   getSessionToken() — อ่าน token จาก sessionStorage
+   ถ้าไม่มี token → redirect กลับ login ทันที
+================================================================ */
+function getSessionToken() {
+  return sessionStorage.getItem('ms_token') || '';
+}
+
+function requireSession() {
+  const token = getSessionToken();
+  const role  = sessionStorage.getItem('ms_role') || '';
+  if (!token || !role) {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(url => {
+        window.top.location.href = url + '?page=login';
+      }).getAppUrl();
+    }
+    return false;
+  }
+  return true;
+}
+
+/* ================================================================
+   AUTO-REFRESH ENGINE
+================================================================ */
+const AUTO_REFRESH_INTERVAL = 30;
+const RING_CIRCUMFERENCE    = 2 * Math.PI * 11;
+let countdownTimer     = null;
+let countdownRemaining = AUTO_REFRESH_INTERVAL;
+let autoRefreshEnabled = true;
+let currentView        = 'main';
+
+function startAutoRefresh(){
+  stopAutoRefresh();
+  if(!autoRefreshEnabled) return;
+  const ind=document.getElementById('auto-refresh-indicator');
+  if(ind) ind.classList.replace('hidden','flex');
+  countdownRemaining=AUTO_REFRESH_INTERVAL;
+  updateCountdownDisplay();
+  countdownTimer=setInterval(()=>{
+    countdownRemaining--;
+    updateCountdownDisplay();
+    if(countdownRemaining<=0){countdownRemaining=AUTO_REFRESH_INTERVAL;doAutoRefresh();}
+  },1000);
+}
+function stopAutoRefresh(){clearInterval(countdownTimer);countdownTimer=null;}
+function updateCountdownDisplay(){
+  const n=document.getElementById('refresh-countdown');
+  const c=document.getElementById('refresh-ring-circle');
+  if(n) n.textContent=countdownRemaining;
+  if(c) c.style.strokeDashoffset=RING_CIRCUMFERENCE*(1-countdownRemaining/AUTO_REFRESH_INTERVAL);
+}
+function doAutoRefresh(){
+  if(currentView==='history'){historyLoaded=false;historyLoadPromise=null;loadHistory(true);}
+  else if(currentView==='dash'){refreshDashboard();}
+}
+function refreshDashboard(){
+  historyLoaded=false;historyLoadPromise=null;
+  setStatCardsLoading(true);
+  if(typeof google==='undefined'||!google.script||!google.script.run) return;
+  loadHistory().then(()=>{
+    google.script.run.withSuccessHandler(res=>{renderDashboardStats(res);setStatCardsLoading(false);})
+      .withFailureHandler(()=>setStatCardsLoading(false)).getDashboardData();
+    google.script.run.withSuccessHandler(renderDefectAnalysis).withFailureHandler(e=>console.error(e)).getDefectAnalysis();
+    google.script.run.withSuccessHandler(renderCostSummary).withFailureHandler(e=>console.error(e)).getCostSummary();
+  });
+}
+function setStatCardsLoading(v){
+  ['stat-card-total','stat-card-completed','stat-card-inprogress','stat-card-pending','stat-card-qcfail'].forEach(id=>{
+    const el=document.getElementById(id);if(!el) return;
+    el.classList.toggle('stat-refreshing',v);el.classList.toggle('stat-loaded',!v);
+  });
+}
+function resetCountdown(){countdownRemaining=AUTO_REFRESH_INTERVAL;updateCountdownDisplay();}
+function toggleAutoRefresh(){
+  autoRefreshEnabled=!autoRefreshEnabled;
+  const btn=document.getElementById('refresh-toggle-btn');
+  const c=document.getElementById('refresh-ring-circle');
+  const n=document.getElementById('refresh-countdown');
+  if(autoRefreshEnabled){
+    if(btn){btn.textContent='⏸';btn.title='หยุด Auto-refresh';}
+    if(c) c.style.stroke='#22d3ee';
+    if(n) n.style.color='';
+    startAutoRefresh();
+  } else {
+    stopAutoRefresh();
+    if(btn){btn.textContent='▶';btn.title='เปิด Auto-refresh';}
+    if(c) c.style.stroke='#475569';
+    if(n) n.style.color='#475569';
+  }
+}
+
+/* ================================================================
+   DARK MODE
+================================================================ */
+function toggleDarkMode(){
+  isDarkMode=!isDarkMode;
+  document.body.classList.toggle('dark',isDarkMode);
+  const btn=document.getElementById('btn-darkmode');
+  if(btn) btn.textContent=isDarkMode?'☀️':'🌙';
+  localStorage.setItem('ms_dark',isDarkMode?'1':'0');
+  if(currentView==='dash') setTimeout(()=>renderAllNewWidgets(filteredDashData),100);
+}
+
+/* ================================================================
+   XSS / SANITIZE
+================================================================ */
+function escapeHtml(str){
+  if(str===null||str===undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+function sanitizeInput(val){return String(val||'').trim();}
+
+/* ================================================================
+   ROLE-BASED ACCESS
+================================================================ */
+function applyRolePermissions(){
+  const role=document.getElementById('userRole').value;
+  FORM_SECTIONS.sectionAll.forEach(id=>{
+    const el=document.getElementById(id);if(!el) return;
+    if(el.tagName==='SELECT') el.disabled=true; else el.readOnly=true;
+    el.classList.add('opacity-60','cursor-not-allowed');
+    if(el._flatpickr) el._flatpickr.destroy();
+  });
+  const allowed=role==='reporter'?FORM_SECTIONS.section1:role==='technician'?FORM_SECTIONS.section2:role==='manager'?FORM_SECTIONS.sectionAll:FORM_SECTIONS.sectionQC;
+  allowed.forEach(id=>{
+    const el=document.getElementById(id);if(!el) return;
+    if(el.tagName==='SELECT') el.disabled=false; else el.readOnly=false;
+    el.classList.remove('opacity-60','cursor-not-allowed');
+  });
+  allowed.forEach(id=>{
+    const el=document.getElementById(id);if(!el) return;
+    if(el.hasAttribute('data-input')) flatpickr(el,{dateFormat:'d/m/Y',allowInput:true,disableMobile:false});
+    else if(el.hasAttribute('data-time')) flatpickr(el,{enableTime:true,noCalendar:true,dateFormat:'H:i',time_24hr:true,allowInput:true,disableMobile:false});
+  });
+}
+
+/* ================================================================
+   UTILITY
+================================================================ */
+function getMinutesDiff(startStr,endStr,startDate,endDate){
+  if(!startStr||!endStr) return 0;
+  const toMins=t=>{const[h,m]=String(t).split(':').map(Number);return(isNaN(h)||isNaN(m))?-1:h*60+m;};
+  const parseD=d=>{if(!d) return null;const s=String(d).trim();if(s.includes('/')){const[dd,mm,yyyy]=s.split('/');return new Date(+yyyy,+mm-1,+dd);}if(s.includes('-')){const[yyyy,mm,dd]=s.split('-');return new Date(+yyyy,+mm-1,+dd);}return null;};
+  const sMin=toMins(startStr),eMin=toMins(endStr);
+  if(sMin===-1||eMin===-1||sMin===eMin) return 0;
+  let diffDays=0;const dS=parseD(startDate),dE=parseD(endDate);
+  if(dS&&dE) diffDays=Math.max(0,Math.round((dE-dS)/86400000));
+  else if(eMin<sMin) diffDays=1;
+  const blocks=[{s:7*60+50,e:9*60+50},{s:10*60,e:12*60},{s:13*60,e:15*60},{s:15*60+10,e:17*60+10},{s:17*60+30,e:20*60}];
+  const calcBlock=(from,to)=>blocks.reduce((acc,b)=>{const a=Math.max(from,b.s),z=Math.min(to,b.e);return acc+(a<z?z-a:0);},0);
+  const fullDay=blocks.reduce((acc,b)=>acc+(b.e-b.s),0);
+  if(diffDays===0) return calcBlock(sMin,eMin);
+  let total=calcBlock(sMin,20*60);
+  if(diffDays>1) total+=fullDay*(diffDays-1);
+  total+=calcBlock(7*60+50,eMin);
+  return total;
+}
+function formatTimeString(totalMins){
+  if(totalMins<=0) return '<span class="text-slate-400">-</span>';
+  const h=Math.floor(totalMins/60),m=totalMins%60;
+  return h>0?`<span class="font-bold text-blue-600">${h}</span> ชม. <span class="font-bold text-blue-600">${m}</span> นาที`:`<span class="font-bold text-blue-600">${m}</span> นาที`;
+}
+function parseDDMMYYYY(dateStr){
+  if(!dateStr) return null;const str=String(dateStr).trim();
+  if(str.match(/^\d{4}-\d{2}-\d{2}/)) return str;
+  if(str.includes('/')){const p=str.split('/');if(p.length===3){let yyyy=parseInt(p[2],10);if(yyyy>2500) yyyy-=543;return`${yyyy}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;}}
+  return null;
+}
+function formatDisplayDate(dateStr){
+  if(!dateStr) return '';const str=String(dateStr).trim();
+  if(str.match(/^\d{4}-\d{2}-\d{2}/)){const p=str.split('-');return`${p[2]}/${p[1]}/${p[0]}`;}
+  if(str.includes('/')) return str;
+  const d=new Date(str);if(!isNaN(d.getTime())) return`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  return str;
+}
+function convertToInputTime(timeStr){
+  if(!timeStr) return '';const str=String(timeStr);
+  if(!isNaN(parseFloat(str))&&!str.includes(':')){const t=Math.round(parseFloat(str)*1440);return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
+  const d=new Date(str);if(!isNaN(d.getTime())&&str.includes('T')) return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const m = str.match(/(\d{1,2})[:.](\d{2})/);if(m) return`${m[1].padStart(2,'0')}:${m[2]}`;
+  return str;
+}
+function parseToDate(raw){
+  if(!raw) return null;
+  const iso=parseDDMMYYYY(String(raw).trim());
+  if(iso){const[y,m,d]=iso.split('-');return new Date(+y,+m-1,+d);}
+  const d=new Date(raw);return isNaN(d.getTime())?null:d;
+}
+
+/* ================================================================
+   STATUS & URGENCY
+================================================================ */
+function calculateStatus(item){
+  const r=item.rawData;if(!r) return 'รอดำเนินการ';
+  const getField=key=>Array.isArray(r)?r[COL[key]]:(r[key]!==undefined?r[key]:r[COL[key]]);
+  if(String(getField('qcApprove')||'').trim())                                             return 'เสร็จสิ้น';
+  if(String(getField('qcFail')||'').trim()&&!String(getField('qcApprove')||'').trim())     return 'QC ไม่ผ่าน';
+  if(String(getField('end')||'').trim())                                                   return 'ซ่อมเสร็จ รอ Approve';
+  if(String(getField('start')||'').trim())                                                 return 'กำลังซ่อม';
+  return 'รอดำเนินการ';
+}
+function getStatusBadgeHTML(status){
+  const map={
+    'เสร็จสิ้น':            'bg-green-100 text-green-700 border border-green-200">✅ เสร็จสิ้น',
+    'ซ่อมเสร็จ รอ Approve': 'bg-purple-100 text-black border border-purple-300">👀 ซ่อมเสร็จ รอ Approve',
+    'กำลังซ่อม':            'status-inprogress-original">🔧 กำลังซ่อม',
+    'QC ไม่ผ่าน':           'bg-red-100 text-red-700 border border-red-400 status-qcfail-original">❌ QC ไม่ผ่าน',
+  };
+  const cls=map[status];
+  if(cls) return`<span class="inline-flex items-center justify-center whitespace-nowrap px-2 py-1 text-[10px] md:text-xs rounded-full font-semibold ${cls}</span>`;
+  return`<span class="inline-flex items-center justify-center whitespace-nowrap px-2 py-1 text-[10px] md:text-xs rounded-full font-semibold bg-amber-100 text-amber-700 border border-amber-300 status-pending-original"><span class="status-pending-dot inline-block w-1.5 h-1.5 bg-amber-600 rounded-full mr-1"></span>รอดำเนินการ</span>`;
+}
+function getUrgencyBadgeHTML(urgency){
+  const safe=escapeHtml(urgency);
+  if(urgency==='ด่วนมาก') return`<span class="px-2 py-1 text-[10px] md:text-xs rounded-full font-semibold bg-red-100 text-red-700 border border-red-200">🔴 ${safe}</span>`;
+  if(urgency==='ด่วน')    return`<span class="px-2 py-1 text-[10px] md:text-xs rounded-full font-semibold bg-yellow-100 text-yellow-700 border border-yellow-200">🟡 ${safe}</span>`;
+  return`<span class="px-2 py-1 text-[10px] md:text-xs rounded-full font-semibold bg-green-100 text-green-700 border border-green-200">🟢 ${safe||'ปกติ'}</span>`;
+}
+
+/* ================================================================
+   COST HELPERS
+================================================================ */
+function updateCostTotal(){
+  const parts=parseFloat(document.getElementById('ui-partsCost')?.value||'0')||0;
+  const labor=parseFloat(document.getElementById('ui-laborCost')?.value||'0')||0;
+  const total=parts+labor;
+  const el=document.getElementById('cost-total-display');
+  if(el) el.textContent=`รวม: ฿${total.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2})}`;
+}
+function formatBaht(val){
+  const n=parseFloat(val)||0;
+  if(n===0) return '<span class="text-slate-300">-</span>';
+  return`<span class="font-semibold text-emerald-700">฿${n.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2})}</span>`;
+}
+
+/* ================================================================
+   FORM OPERATIONS
+================================================================ */
+function clearForm(){
+  ['ui-date','ui-repairDate','ui-estimateRepairDate','ui-start','ui-end'].forEach(id=>{
+    const el=document.getElementById(id);if(el&&el._flatpickr) el._flatpickr.destroy();
+  });
+  document.getElementById('modernForm').reset();
+  document.getElementById('ui-rowId').value='';
+  document.getElementById('ui-id').value='';
+  const tdEl=document.getElementById('ticketIdDisplay');if(tdEl) tdEl.classList.add('hidden');
+  const btnEl=document.getElementById('btnPrint');if(btnEl) btnEl.classList.add('hidden');
+  document.getElementById('formTitle').innerText='📝 ข้อมูลใบแจ้งซ่อม';
+  const ctd=document.getElementById('cost-total-display');
+  if(ctd) ctd.textContent='รวม: ฿0';
+  applyRolePermissions();
+}
+
+function loadToForm(item){
+  ['ui-date','ui-repairDate','ui-estimateRepairDate','ui-start','ui-end'].forEach(id=>{
+    const el=document.getElementById(id);if(el&&el._flatpickr) el._flatpickr.destroy();
+  });
+  document.getElementById('ui-rowId').value=item.rowId;
+  document.getElementById('ui-id').value=item.id;
+  const r=item.rawData;
+  const setVal=(id,val)=>{const el=document.getElementById(id);if(el) el.value=val||'';};
+  setVal('ui-partName',r[COL.partName]);setVal('ui-partNo',r[COL.partNo]);setVal('ui-model',r[COL.model]);
+  setVal('ui-customer',r[COL.customer]);setVal('ui-process',r[COL.process]);setVal('ui-step',r[COL.step]);
+  setVal('ui-problem',r[COL.problem]);setVal('ui-reporter',r[COL.reporter]);setVal('ui-repairDetail',r[COL.repairDetail]);
+  setVal('ui-operator',r[COL.operator]);setVal('ui-chief',r[COL.chief]);setVal('ui-manager',r[COL.manager]);
+  setVal('ui-qcApprove',r[COL.qcApprove]);
+  setVal('ui-partsCost',r[COL.partsCost]||'');
+  setVal('ui-laborCost', r[COL.laborCost] ||'');
+  setVal('ui-qcFail',       r[COL.qcFail]      ||'');
+  setVal('ui-qcFailReason', r[COL.qcFailReason] ||'');
+  updateCostTotal();
+  const syncDate=(id,raw)=>{const el=document.getElementById(id);if(el) el.value=formatDisplayDate(raw);};
+  syncDate('ui-date',r[COL.date]);syncDate('ui-repairDate',r[COL.repairDate]);syncDate('ui-estimateRepairDate',r[COL.estimateRepairDate]);
+  const syncTime=(id,raw)=>{const el=document.getElementById(id);if(el) el.value=convertToInputTime(raw);};
+  syncTime('ui-start',r[COL.start]);syncTime('ui-end',r[COL.end]);
+  const urgencyEl=document.getElementById('ui-urgency');if(urgencyEl) urgencyEl.value=item.urgency||'ปกติ';
+  const tdEl=document.getElementById('ticketIdDisplay');if(tdEl){tdEl.textContent=item.id;tdEl.classList.remove('hidden');}
+  const btnEl=document.getElementById('btnPrint');if(btnEl) btnEl.classList.remove('hidden');
+  document.getElementById('formTitle').innerText='✏️ แก้ไข/พิมพ์ ใบแจ้งซ่อม';
+  applyRolePermissions();
+  window.scrollTo({top:0,behavior:'smooth'});
+  switchView('main');
+}
+
+/* ================================================================
+   saveData — [FIX] ส่ง sessionToken ไปกับทุก request
+   ----------------------------------------------------------------
+   - ดึง token จาก sessionStorage('ms_token')
+   - ถ้าไม่มี token → แจ้ง error และ redirect login
+   - ยังคงส่ง sessionUsername/sessionName ไว้ด้วยเพื่อ backward compat
+     กับ saveAuditLog และ log ที่ฝั่ง client อ่านเอง
+================================================================ */
+function saveData(){
+  // ตรวจ session ก่อน
+  const sessionToken = getSessionToken();
+  if (!sessionToken) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Session หมดอายุ',
+      text: 'กรุณาเข้าสู่ระบบใหม่',
+      confirmButtonText: 'ไปหน้า Login'
+    }).then(() => {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(url => {
+          window.top.location.href = url + '?page=login';
+        }).getAppUrl();
+      }
+    });
+    return;
+  }
+
+  const form = document.getElementById('modernForm');
+  const data = {};
+  form.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.name) data[el.name] = sanitizeInput(el.value);
+  });
+
+  // [FIX] เพิ่ม sessionToken — backend จะ verify HMAC signature
+  data.sessionToken    = sessionToken;
+  // ยังคงส่ง legacy fields ไว้เพื่อ audit log ที่อ่านชื่อ/role
+  data.sessionUsername = sanitizeInput(sessionStorage.getItem('ms_username') || '');
+  data.sessionName     = sanitizeInput(sessionStorage.getItem('ms_user')     || '');
+  data.sessionRole     = sanitizeInput(sessionStorage.getItem('ms_role')     || '');
+
+  if(!data.partName){Swal.fire('⚠️','กรุณากรอก Part Name','warning');return;}
+  if(!data.date){Swal.fire('⚠️','กรุณากรอก Date','warning');return;}
+  if(!data.customer){Swal.fire('⚠️','กรุณากรอก Customer','warning');return;}
+  if(!data.reporter){Swal.fire('⚠️','กรุณากรอก Reporter','warning');return;}
+
+  ['date','repairDate','estimateRepairDate'].forEach(k=>{
+    if(data[k]) data[k]=parseDDMMYYYY(data[k])||data[k];
+  });
+
+  Swal.fire({title:'กำลังบันทึก...',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
+
+  if(typeof google!=='undefined'&&google.script&&google.script.run){
+    google.script.run
+      .withSuccessHandler(res=>{
+        const success = (typeof res==='object'&&res!==null) ? res.success : !!res;
+        const id      = (typeof res==='object'&&res!==null) ? res.id      : res;
+        const msg     = (typeof res==='object'&&res!==null) ? res.message : '';
+
+        if(success){
+          // saveAuditLog ไม่จำเป็น — backend บันทึกใน saveReport แล้ว (ป้องกัน log ซ้ำ)
+          historyLoaded=false;historyLoadPromise=null;resetCountdown();
+          Swal.fire('สำเร็จ!', id ? 'ID: '+escapeHtml(id) : 'บันทึกเรียบร้อย', 'success');
+          clearForm();
+          loadHistory();
+        } else {
+          // [FIX] ถ้า backend แจ้ง session error → redirect login
+          if (msg && (msg.includes('Session') || msg.includes('เข้าสู่ระบบ'))) {
+            Swal.fire({
+              icon: 'error',
+              title: 'ข้อผิดพลาด',
+              text: escapeHtml(msg),
+              confirmButtonText: 'เข้าสู่ระบบใหม่'
+            }).then(() => {
+              sessionStorage.clear();
+              google.script.run.withSuccessHandler(url => {
+                window.top.location.href = url + '?page=login';
+              }).getAppUrl();
+            });
+          } else {
+            Swal.fire('ข้อผิดพลาด', escapeHtml(msg)||'ไม่สามารถบันทึกได้', 'error');
+          }
+        }
+      })
+      .withFailureHandler(err => Swal.fire('เกิดข้อผิดพลาด', escapeHtml(err.message)||'Unknown error', 'error'))
+      .saveReport(data);
+  } else {
+    Swal.fire('จำลองการบันทึก','ระบบทำงานในโหมดทดสอบ','info');
+  }
+}
+
+/* ================================================================
+   HISTORY
+================================================================ */
+function loadHistory(forceReload){
+  if(historyLoaded&&!forceReload){searchHistory();return historyLoadPromise;}
+  const tbody=document.getElementById('history-body');
+  if(tbody) tbody.innerHTML='<tr><td colspan="7" class="p-12 text-center text-slate-400 italic">กำลังโหลดข้อมูล...</td></tr>';
+  historyLoadPromise=new Promise(resolve=>{
+    if(typeof google!=='undefined'&&google.script&&google.script.run){
+      google.script.run.withSuccessHandler(data=>{
+        globalHistoryData=data||[];historyLoaded=true;searchHistory();resolve(globalHistoryData);
+      }).withFailureHandler(()=>{globalHistoryData=[];historyLoaded=true;searchHistory();resolve([]);}).getRepairHistory();
+    } else {globalHistoryData=[];historyLoaded=true;searchHistory();resolve([]);}
+  });
+  return historyLoadPromise;
+}
+
+function searchHistory(){
+  const keyword=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
+  const tbody=document.getElementById('history-body');if(!tbody) return;
+  const selectAllCb=document.getElementById('selectAll');if(selectAllCb) selectAllCb.checked=false;
+  if(!globalHistoryData.length){tbody.innerHTML='<tr><td colspan="7" class="p-12 text-center text-slate-400 italic">ยังไม่มีประวัติ</td></tr>';return;}
+  const filtered=keyword?globalHistoryData.filter(item=>(item.id||'').toLowerCase().includes(keyword)||(item.partName||'').toLowerCase().includes(keyword)||(item.partNo||'').toLowerCase().includes(keyword)):globalHistoryData;
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="7" class="p-12 text-center text-slate-400 italic">ไม่พบข้อมูล</td></tr>';return;}
+  const frag=document.createDocumentFragment();
+  filtered.forEach(item=>{
+    const estDate=item.rawData&&item.rawData[COL.estimateRepairDate]?formatDisplayDate(item.rawData[COL.estimateRepairDate]):'-';
+    const status=calculateStatus(item);
+    const tr=document.createElement('tr');
+    tr.className='hover:bg-slate-50 cursor-pointer transition'+(status==='QC ไม่ผ่าน'?' bg-red-50':'');
+    tr.dataset.ticketId=item.id;
+    tr.innerHTML=`<td class="p-3 md:p-4 text-center"><input type="checkbox" class="ticket-select w-4 h-4 rounded border-slate-300 text-blue-600" value="${escapeHtml(item.id)}"></td><td class="p-3 md:p-4 font-mono font-bold text-blue-600 text-xs">${escapeHtml(item.id)}</td><td class="p-3 md:p-4 font-medium text-xs">${escapeHtml(item.partName)}</td><td class="p-3 md:p-4 text-slate-500 text-xs">${escapeHtml(item.partNo||'-')}</td><td class="p-3 md:p-4 text-center">${getUrgencyBadgeHTML(item.urgency)}</td><td class="p-3 md:p-4 text-center">${getStatusBadgeHTML(status)}</td><td class="p-3 md:p-4 text-center text-xs">${escapeHtml(estDate)}</td>`;
+    tr.addEventListener('click',e=>{if(e.target.classList.contains('ticket-select')) return;loadById(item.id);});
+    frag.appendChild(tr);
+  });
+  tbody.innerHTML='';tbody.appendChild(frag);
+}
+
+function loadById(id){const item=globalHistoryData.find(x=>x.id===id);if(item) loadToForm(item);}
+function toggleAll(source){document.querySelectorAll('.ticket-select').forEach(cb=>cb.checked=source.checked);}
+
+/* ================================================================
+   DASHBOARD FILTERS
+================================================================ */
+function populateFilterDropdowns(data){
+  const customers=[...new Set(data.map(d=>d.rawData&&d.rawData[COL.customer]).filter(Boolean))].sort();
+  const processes=[...new Set(data.map(d=>d.rawData&&d.rawData[COL.process]).filter(Boolean))].sort();
+  const cs=document.getElementById('filter-customer');
+  const ps=document.getElementById('filter-process');
+  if(cs){const cur=cs.value;cs.innerHTML='<option value="">ทั้งหมด</option>'+customers.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');cs.value=cur;}
+  if(ps){const cur=ps.value;ps.innerHTML='<option value="">ทั้งหมด</option>'+processes.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');ps.value=cur;}
+}
+function syncMonthToDates(){
+  const monthInput=document.getElementById('filter-month');
+  const dateFrom=document.getElementById('filter-date-from');
+  const dateTo=document.getElementById('filter-date-to');
+  if(!monthInput.value) return;
+  const[year,month]=monthInput.value.split('-');
+  dateFrom.value=`01/${month}/${year}`;
+  const lastDate=new Date(year,month,0);
+  dateTo.value=`${String(lastDate.getDate()).padStart(2,'0')}/${month}/${year}`;
+  applyDashboardFilters();
+}
+function renderFilteredStatCards(data){
+  const total=data.length;
+  const completed=data.filter(i=>calculateStatus(i)==='เสร็จสิ้น').length;
+  const qcfail=data.filter(i=>calculateStatus(i)==='QC ไม่ผ่าน').length;
+  const inprogress=data.filter(i=>{const s=calculateStatus(i);return s==='กำลังซ่อม'||s==='ซ่อมเสร็จ รอ Approve'||s==='QC ไม่ผ่าน';}).length;
+  const pending=data.filter(i=>calculateStatus(i)==='รอดำเนินการ').length;
+  document.getElementById('dash-total').textContent=total;
+  document.getElementById('dash-completed').textContent=completed;
+  document.getElementById('dash-inprogress').textContent=inprogress;
+  document.getElementById('dash-pending').textContent=pending;
+  const qfEl=document.getElementById('dash-qcfail');if(qfEl) qfEl.textContent=qcfail;
+  const qfBadge=document.getElementById('qcfail-count-badge');if(qfBadge) qfBadge.textContent=qcfail;
+}
+function applyDashboardFilters(){
+  const cust=(document.getElementById('filter-customer')?.value||'').toLowerCase().trim();
+  const proc=(document.getElementById('filter-process')?.value||'').toLowerCase().trim();
+  const fromStr=document.getElementById('filter-date-from')?.value||'';
+  const toStr  =document.getElementById('filter-date-to')?.value||'';
+  const fromD=fromStr?parseToDate(fromStr):null;
+  const toD  =toStr  ?parseToDate(toStr)  :null;
+  filteredDashData=globalHistoryData.filter(item=>{
+    const r=item.rawData;if(!r) return false;
+    if(cust&&(r[COL.customer]||'').toLowerCase()!==cust) return false;
+    if(proc&&(r[COL.process]||'').toLowerCase()!==proc)  return false;
+    if(fromD||toD){const d=parseToDate(r[COL.date]);if(!d) return false;if(fromD&&d<fromD) return false;if(toD&&d>toD) return false;}
+    return true;
+  });
+  renderFilteredStatCards(filteredDashData);
+  renderAllNewWidgets(filteredDashData);
+}
+function clearDashboardFilters(){
+  const cs=document.getElementById('filter-customer');if(cs) cs.value='';
+  const ps=document.getElementById('filter-process');if(ps) ps.value='';
+  const fm=document.getElementById('filter-month');if(fm) fm.value='';
+  const fd=document.getElementById('filter-date-from');if(fd&&fd._flatpickr) fd._flatpickr.clear();else if(fd) fd.value='';
+  const td=document.getElementById('filter-date-to');if(td&&td._flatpickr) td._flatpickr.clear();else if(td) td.value='';
+  filteredDashData=[...globalHistoryData];
+  renderFilteredStatCards(filteredDashData);
+  renderAllNewWidgets(filteredDashData);
+}
+
+/* ================================================================
+   EXPORT CSV
+================================================================ */
+function exportToCSV(){
+  const data=filteredDashData.length?filteredDashData:globalHistoryData;
+  if(!data.length){Swal.fire('ไม่มีข้อมูล','กรุณาโหลดข้อมูลก่อน','info');return;}
+  const headers=['Ticket ID','Part Name','Part No.','Customer','Date','Process','Step','Problem','Reporter',
+                 'Repair Detail','Start','End','Operator','Chief','Manager','Repair Date','Urgency',
+                 'QC Approve','Estimate Repair Date','Model',
+                 'ค่าอะไหล่ (฿)','ค่าแรง (฿)','รวมต้นทุน (฿)',
+                 'QC Reject By','Reject Reason','Status'];
+  const rows=data.map(item=>{
+    const r=item.rawData||[];
+    const status=calculateStatus(item);
+    const pCost=parseFloat(r[COL.partsCost]||'0')||0;
+    const lCost=parseFloat(r[COL.laborCost] ||'0')||0;
+    return[item.id,r[COL.partName],r[COL.partNo],r[COL.customer],formatDisplayDate(r[COL.date]),r[COL.process],r[COL.step],r[COL.problem],r[COL.reporter],r[COL.repairDetail],convertToInputTime(r[COL.start]),convertToInputTime(r[COL.end]),r[COL.operator],r[COL.chief],r[COL.manager],formatDisplayDate(r[COL.repairDate]),item.urgency,r[COL.qcApprove],formatDisplayDate(r[COL.estimateRepairDate]),r[COL.model],
+      pCost.toString(),lCost.toString(),(pCost+lCost).toString(),
+      r[COL.qcFail]||'',r[COL.qcFailReason]||'',status]
+      .map(v=>'"'+(v||'').replace(/"/g,'""')+'"');
+  });
+  const csv='\uFEFF'+[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`MoldSync_Export_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+/* ================================================================
+   DASHBOARD — LOAD & RENDER
+================================================================ */
+function loadDashboard(){
+  if(typeof google==='undefined'||!google.script||!google.script.run){renderAllNewWidgets([]);return;}
+  setStatCardsLoading(true);
+  const doLoad=()=>{
+    filteredDashData=[...globalHistoryData];
+    populateFilterDropdowns(globalHistoryData);
+    google.script.run.withSuccessHandler(res=>{renderDashboardStats(res);setStatCardsLoading(false);renderAllNewWidgets(filteredDashData);})
+      .withFailureHandler(()=>setStatCardsLoading(false)).getDashboardData();
+    google.script.run.withSuccessHandler(renderDefectAnalysis).withFailureHandler(e=>console.error(e)).getDefectAnalysis();
+    google.script.run.withSuccessHandler(renderCostSummary).withFailureHandler(e=>console.error(e)).getCostSummary();
+  };
+  if(!historyLoaded) loadHistory().then(doLoad);else doLoad();
+}
+
+function renderDashboardStats(res){
+  if(!res||res.error) return;
+  document.getElementById('dash-total').textContent      = res.total      ??0;
+  document.getElementById('dash-completed').textContent  = res.completed  ??0;
+  document.getElementById('dash-inprogress').textContent = res.inprogress ??0;
+  document.getElementById('dash-pending').textContent    = res.pending    ??0;
+  const qfEl=document.getElementById('dash-qcfail');if(qfEl) qfEl.textContent=res.qcFail??0;
+  const qfBadge=document.getElementById('qcfail-count-badge');if(qfBadge) qfBadge.textContent=res.qcFail??0;
+
+  const ctx=document.getElementById('monthlyChart').getContext('2d');
+  const md=res.monthly||{};const labels=Object.keys(md);
+  const completed=Object.values(md).map(m=>m.completed);
+  const inprogress=Object.values(md).map(m=>m.inprogress);
+  const pending=Object.values(md).map(m=>m.pending);
+  const qcfailM=Object.values(md).map(m=>m.qcFail||0);
+  if(myChart){myChart.data.labels=labels;myChart.data.datasets[0].data=completed;myChart.data.datasets[1].data=inprogress;myChart.data.datasets[2].data=pending;if(myChart.data.datasets[3]) myChart.data.datasets[3].data=qcfailM;myChart.update('none');}
+  else{myChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'เสร็จสิ้น',data:completed,backgroundColor:'#10b981'},{label:'กำลังซ่อม',data:inprogress,backgroundColor:'#3b82f6'},{label:'รอดำเนินการ',data:pending,backgroundColor:'#f59e0b'},{label:'QC ไม่ผ่าน',data:qcfailM,backgroundColor:'#ef4444'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10}}},x:{ticks:{font:{size:10}}}}}});}
+
+  const partMap={};
+  (globalHistoryData||[]).forEach(item=>{
+    const r=item.rawData;if(!r) return;
+    const key=(r[COL.partName]||'Unknown')+'|'+(r[COL.partNo]||'-');
+    if(!partMap[key]) partMap[key]={name:r[COL.partName],no:r[COL.partNo],count:0,time:0};
+    partMap[key].count++;
+    const s=convertToInputTime(r[COL.start]),e=convertToInputTime(r[COL.end]);
+    const rd=r[COL.repairDate],ed=r[COL.estimateRepairDate]||rd;
+    partMap[key].time+=getMinutesDiff(s,e,rd,ed);
+  });
+  const topParts=Object.values(partMap).sort((a,b)=>b.count-a.count).slice(0,5);
+  document.getElementById('dash-top-parts-body').innerHTML=topParts.length
+    ?topParts.map(p=>`<tr class="hover:bg-slate-50"><td class="p-3 md:p-4"><p class="font-bold text-xs">${escapeHtml(p.name)}</p><p class="text-[10px] text-slate-400">${escapeHtml(p.no)}</p></td><td class="p-3 md:p-4 text-center"><span class="bg-slate-100 px-3 py-1 rounded-full font-bold text-xs">${p.count}</span></td><td class="p-3 md:p-4 text-center text-xs">${formatTimeString(p.time)}</td><td class="p-3 md:p-4 text-center font-bold text-blue-600 text-xs">${formatTimeString(Math.round(p.time/p.count))}</td></tr>`).join('')
+    :'<tr><td colspan="4" class="p-8 text-center text-slate-400">ไม่มีข้อมูล</td></tr>';
+
+  const pendingBody=document.getElementById('dash-pending-body');
+  if((res.pendingList||[]).length){
+    const frag=document.createDocumentFragment();
+    res.pendingList.forEach(item=>{
+      const tr=document.createElement('tr');tr.className='hover:bg-slate-50 cursor-pointer';
+      tr.innerHTML=`<td class="p-3 md:p-4 font-mono font-bold text-xs">${escapeHtml(item.id)}</td><td class="p-3 md:p-4"><p class="font-bold text-xs">${escapeHtml(item.partName)}</p><p class="text-[10px] text-slate-400">${escapeHtml(item.partNo)}</p></td><td class="p-3 md:p-4 text-center text-xs">${escapeHtml(formatDisplayDate(item.date))}</td><td class="p-3 md:p-4 text-center text-xs">${getUrgencyBadgeHTML(item.urgency)}</td><td class="p-3 md:p-4 text-center text-xs">${getStatusBadgeHTML(calculateStatus(item))}</td>`;
+      tr.addEventListener('click',()=>{switchView('history');setTimeout(()=>{const si=document.getElementById('searchInput');if(si){si.value=item.id;searchHistory();}},300);});
+      frag.appendChild(tr);
+    });
+    pendingBody.innerHTML='';pendingBody.appendChild(frag);
+  } else {pendingBody.innerHTML='<tr><td colspan="5" class="p-8 text-center text-emerald-500 font-bold">🎉 ไม่มีงานค้าง</td></tr>';}
+}
+
+/* ================================================================
+   MONTHLY REPORT / MOLD RECORDS
+================================================================ */
+function openMonthlyReport(){
+  const btn=document.getElementById('tab-monthly');const orig=btn.innerHTML;btn.innerHTML='⏳ กำลังเปิด...';btn.disabled=true;
+  if(typeof google==='undefined'||!google.script||!google.script.run){Swal.fire('โหมดทดสอบ','ไม่สามารถเปิดในโหมดทดสอบ','info');btn.innerHTML=orig;btn.disabled=false;return;}
+  google.script.run.withSuccessHandler(url=>{window.open(url+'?page=monthly','_blank');btn.innerHTML=orig;btn.disabled=false;}).withFailureHandler(err=>{Swal.fire('เกิดข้อผิดพลาด','ไม่สามารถเปิด Monthly Report: '+escapeHtml(err.message||''),'error');btn.innerHTML=orig;btn.disabled=false;}).getAppUrl();
+}
+function openMoldRecords(){
+  const btn=document.getElementById('tab-mold');const orig=btn.innerHTML;btn.innerHTML='⏳ กำลังเปิด...';btn.disabled=true;
+  if(typeof google!=='undefined'&&google.script&&google.script.run){
+    google.script.run.withSuccessHandler(url=>{window.open(url+'?page=mold','_blank');btn.innerHTML=orig;btn.disabled=false;}).withFailureHandler(err=>{Swal.fire('เกิดข้อผิดพลาด','ไม่สามารถเปิด Mold Records: '+(err.message||''),'error');btn.innerHTML=orig;btn.disabled=false;}).getAppUrl();
+  } else {btn.innerHTML=orig;btn.disabled=false;Swal.fire('โหมดทดสอบ','ไม่สามารถเปิดในโหมดทดสอบ','info');}
+}
+
+/* ================================================================
+   renderAllNewWidgets
+================================================================ */
+function renderAllNewWidgets(data){
+  renderCompletionDonut(data);renderOverdueAlerts(data);renderRepeatRepairList(findRepeatedRepairs(data));
+  renderMTTRTrend(data);renderCustomerBreakdown(data);renderUrgencyDistribution(data);
+  renderTechnicianWorkload(data);renderActivityTimeline(data);renderCalendarHeatmap(data);
+  updateNotificationBadge(data);renderCostWidgets(data);renderQCFailTable(data);
+}
+
+function renderCompletionDonut(data){
+  const total=data.length;const completed=data.filter(i=>calculateStatus(i)==='เสร็จสิ้น').length;
+  const pct=total>0?Math.round(completed/total*100):0;
+  document.getElementById('completion-pct').textContent=pct+'%';
+  const isDark=document.body.classList.contains('dark');
+  const ctx2=document.getElementById('completionDonut').getContext('2d');
+  if(dashCharts.completion){dashCharts.completion.destroy();dashCharts.completion=null;}
+  dashCharts.completion=new Chart(ctx2,{type:'doughnut',data:{datasets:[{data:[pct,100-pct],backgroundColor:['#10b981',isDark?'#1e293b':'#e2e8f0'],borderWidth:0,circumference:360}]},options:{responsive:true,maintainAspectRatio:true,cutout:'75%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
+function renderOverdueAlerts(data){
+  const today=new Date();today.setHours(0,0,0,0);
+  const overdue=data.filter(item=>{
+    const status=calculateStatus(item);if(status==='เสร็จสิ้น') return false;
+    const r=item.rawData;if(!r) return false;
+    const estRaw=r[COL.estimateRepairDate];if(!estRaw) return false;
+    const d=parseToDate(estRaw);if(!d) return false;d.setHours(0,0,0,0);return d<today;
+  }).sort((a,b)=>{const ua=a.urgency==='ด่วนมาก'?0:a.urgency==='ด่วน'?1:2;const ub=b.urgency==='ด่วนมาก'?0:b.urgency==='ด่วน'?1:2;return ua-ub;});
+  const badge=document.getElementById('overdue-count-badge');if(badge) badge.textContent=overdue.length;
+  const el=document.getElementById('overdue-list');if(!el) return;
+  if(!overdue.length){el.innerHTML='<div class="flex flex-col items-center justify-center h-16 text-slate-400"><span class="text-xl">✅</span><p class="text-[10px]">ไม่มีงานเกินกำหนด</p></div>';return;}
+  el.innerHTML=overdue.slice(0,8).map(item=>{
+    const r=item.rawData;const daysOver=Math.ceil((today-parseToDate(r[COL.estimateRepairDate]))/86400000);
+    return`<div class="p-2 bg-white rounded border border-red-300 shadow-sm cursor-pointer hover:bg-red-50 transition" onclick="switchView('history');setTimeout(()=>{const si=document.getElementById('searchInput');if(si){si.value='${escapeHtml(item.id)}';searchHistory();}},300)"><div class="flex justify-between items-center"><span class="font-bold text-red-700 text-[11px]">${escapeHtml(item.id)}</span><span class="bg-red-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold">เกิน ${daysOver} วัน</span></div><p class="text-slate-600 text-[10px] font-semibold truncate">${escapeHtml((r&&r[COL.partName])||'')}</p><div class="flex items-center gap-1 mt-0.5">${getUrgencyBadgeHTML(item.urgency)}</div></div>`;
+  }).join('');
+}
+function updateNotificationBadge(data){
+  const today=new Date();today.setHours(0,0,0,0);
+  const cnt=data.filter(item=>{if(calculateStatus(item)==='เสร็จสิ้น') return false;const r=item.rawData;if(!r) return false;const d=parseToDate(r[COL.estimateRepairDate]);if(!d) return false;d.setHours(0,0,0,0);return d<today;}).length;
+  const badge=document.getElementById('overdue-badge');if(!badge) return;
+  if(cnt>0){badge.textContent=cnt;badge.classList.remove('hidden');}else{badge.classList.add('hidden');}
+}
+function renderMTTRTrend(data){
+  const monthMap={};
+  data.forEach(item=>{const r=item.rawData;if(!r) return;const iso=parseDDMMYYYY(r[COL.repairDate]);if(!iso) return;const key=iso.slice(0,7);if(!monthMap[key]) monthMap[key]={total:0,count:0};const mins=getMinutesDiff(convertToInputTime(r[COL.start]),convertToInputTime(r[COL.end]),r[COL.repairDate],r[COL.estimateRepairDate]||r[COL.repairDate]);if(mins>0){monthMap[key].total+=mins;monthMap[key].count++;}});
+  const sorted=Object.keys(monthMap).sort();const labels=sorted.map(k=>{const[y,m]=k.split('-');return`${m}/${y.slice(2)}`;});
+  const isDark=document.body.classList.contains('dark');const gridColor=isDark?'#1e293b':'#f1f5f9';const textColor=isDark?'#94a3b8':'#64748b';
+  const ctx3=document.getElementById('mttrTrendChart').getContext('2d');
+  if(dashCharts.mttr){dashCharts.mttr.destroy();dashCharts.mttr=null;}
+  dashCharts.mttr=new Chart(ctx3,{type:'line',data:{labels,datasets:[{label:'MTTR เฉลี่ย (นาที)',data:sorted.map(k=>monthMap[k].count>0?Math.round(monthMap[k].total/monthMap[k].count):0),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.1)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#3b82f6',tension:.3,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10},color:textColor}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},color:textColor},grid:{color:gridColor}},x:{ticks:{font:{size:10},color:textColor},grid:{color:gridColor}}}}});
+}
+function renderCustomerBreakdown(data){
+  const map={};data.forEach(item=>{const c=(item.rawData&&item.rawData[COL.customer])||'ไม่ระบุ';map[c]=(map[c]||0)+1;});
+  const sorted=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const isDark=document.body.classList.contains('dark');const textColor=isDark?'#94a3b8':'#64748b';
+  const colors=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16'];
+  const ctx4=document.getElementById('customerChart').getContext('2d');
+  if(dashCharts.customer){dashCharts.customer.destroy();dashCharts.customer=null;}
+  dashCharts.customer=new Chart(ctx4,{type:'doughnut',data:{labels:sorted.map(e=>e[0]),datasets:[{data:sorted.map(e=>e[1]),backgroundColor:colors.slice(0,sorted.length),borderWidth:2,borderColor:isDark?'#151f36':'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:9},color:textColor}}}}});
+}
+function renderUrgencyDistribution(data){
+  const map={'ด่วนมาก':0,'ด่วน':0,'ปกติ':0};data.forEach(item=>{const u=item.urgency||'ปกติ';if(map[u]!==undefined) map[u]++;else map['ปกติ']++;});
+  const isDark=document.body.classList.contains('dark');const textColor=isDark?'#94a3b8':'#64748b';
+  const ctx5=document.getElementById('urgencyChart').getContext('2d');
+  if(dashCharts.urgency){dashCharts.urgency.destroy();dashCharts.urgency=null;}
+  dashCharts.urgency=new Chart(ctx5,{type:'doughnut',data:{labels:['🔴 ด่วนมาก','🟡 ด่วน','🟢 ปกติ'],datasets:[{data:[map['ด่วนมาก'],map['ด่วน'],map['ปกติ']],backgroundColor:['#ef4444','#f59e0b','#10b981'],borderWidth:2,borderColor:isDark?'#151f36':'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:9},color:textColor}}}}});
+}
+function renderTechnicianWorkload(data){
+  const map={};data.forEach(item=>{const r=item.rawData;if(!r) return;const op=(r[COL.operator]||'').trim();if(!op) return;map[op]=(map[op]||0)+1;});
+  const sorted=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const isDark=document.body.classList.contains('dark');const textColor=isDark?'#94a3b8':'#64748b';const gridColor=isDark?'#1e293b':'#f1f5f9';
+  const ctx6=document.getElementById('technicianChart').getContext('2d');
+  if(dashCharts.technician){dashCharts.technician.destroy();dashCharts.technician=null;}
+  dashCharts.technician=new Chart(ctx6,{type:'bar',data:{labels:sorted.map(e=>e[0]),datasets:[{label:'จำนวนงาน',data:sorted.map(e=>e[1]),backgroundColor:'#6366f1',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:1,font:{size:10},color:textColor},grid:{color:gridColor}},y:{ticks:{font:{size:10},color:textColor},grid:{display:false}}}}});
+}
+function renderActivityTimeline(data){
+  const el=document.getElementById('activity-timeline');if(!el) return;
+  const sorted=[...data].sort((a,b)=>{
+    const da=parseToDate((a.rawData&&a.rawData[COL.repairDate])||'')||parseToDate((a.rawData&&a.rawData[COL.date])||'');
+    const db=parseToDate((b.rawData&&b.rawData[COL.repairDate])||'')||parseToDate((b.rawData&&b.rawData[COL.date])||'');
+    if(!da&&!db) return 0;if(!da) return 1;if(!db) return -1;return db-da;
+  }).slice(0,6);
+  if(!sorted.length){el.innerHTML='<p class="text-xs text-slate-400 italic">ยังไม่มีข้อมูล</p>';return;}
+  const iconMap={'เสร็จสิ้น':['✅','bg-green-100 text-green-600'],'ซ่อมเสร็จ รอ Approve':['👀','bg-purple-100 text-purple-600'],'กำลังซ่อม':['🔧','bg-blue-100 text-blue-600'],'QC ไม่ผ่าน':['❌','bg-red-100 text-red-600'],'รอดำเนินการ':['⏳','bg-amber-100 text-amber-600']};
+  el.innerHTML=sorted.map(item=>{
+    const status=calculateStatus(item);const[icon,cls]=iconMap[status]||['📋','bg-slate-100 text-slate-600'];
+    const r=item.rawData;const dateStr=formatDisplayDate((r&&r[COL.repairDate])||'')||formatDisplayDate((r&&r[COL.date])||'')||'';const operator=(r&&r[COL.operator])||'';
+    return`<div class="timeline-item"><div class="timeline-dot ${cls}">${icon}</div><div class="flex-1 min-w-0 pt-1"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-bold text-xs truncate">${escapeHtml(item.id)} — ${escapeHtml((r&&r[COL.partName])||'')}</p><p class="text-[10px] text-slate-400">${escapeHtml(status)}${operator?' · '+escapeHtml(operator):''}</p></div><span class="text-[10px] text-slate-400 whitespace-nowrap">${escapeHtml(dateStr)}</span></div></div></div>`;
+  }).join('');
+}
+function renderCalendarHeatmap(data){
+  const grid=document.getElementById('heatmap-grid');if(!grid) return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const dayMap={};data.forEach(item=>{const r=item.rawData;if(!r) return;const iso=parseDDMMYYYY(r[COL.date]);if(!iso) return;dayMap[iso]=(dayMap[iso]||0)+1;});
+  const DAYS=90;const startDay=new Date(today);startDay.setDate(today.getDate()-(DAYS-1));
+  const dow=startDay.getDay();const offset=dow===0?6:dow-1;startDay.setDate(startDay.getDate()-offset);
+  const weeks=[];let cur=new Date(startDay);const endDay=new Date(today);endDay.setDate(today.getDate()+1);
+  while(cur<endDay){const week=[];for(let d=0;d<7;d++){const iso=cur.toISOString().slice(0,10);const count=dayMap[iso]||0;const level=count===0?0:count<=1?1:count<=3?2:count<=5?3:4;week.push({iso,count,level,inRange:cur<=today&&cur>=new Date(today.getTime()-(DAYS-1)*86400000)});cur.setDate(cur.getDate()+1);}weeks.push(week);}
+  const dayLabels=['จ','อ','พ','พฤ','ศ','ส','อา'];
+  grid.innerHTML='';
+  const labelCol=document.createElement('div');labelCol.className='flex flex-col gap-1 mr-1';labelCol.style.paddingTop='16px';
+  dayLabels.forEach(l=>{const s=document.createElement('span');s.className='text-[8px] text-slate-400';s.style.height='12px';s.style.lineHeight='12px';s.textContent=l;labelCol.appendChild(s);});
+  grid.appendChild(labelCol);
+  const monthsSeen={};
+  weeks.forEach(week=>{
+    const col=document.createElement('div');col.className='flex flex-col gap-1';
+    const topLabel=document.createElement('div');topLabel.style.height='14px';topLabel.style.fontSize='8px';topLabel.style.color='#94a3b8';
+    const firstDay=week.find(d=>d.inRange);
+    if(firstDay){const mo=firstDay.iso.slice(0,7);if(!monthsSeen[mo]){monthsSeen[mo]=true;const[,m]=mo.split('-');const mNames=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];topLabel.textContent=mNames[parseInt(m,10)]||m;}}
+    col.appendChild(topLabel);
+    week.forEach(day=>{const cell=document.createElement('div');cell.className='heatmap-cell';if(!day.inRange){cell.style.opacity='0';}else{cell.setAttribute('data-count',day.count);cell.setAttribute('data-level',day.level);cell.title=`${day.iso}: ${day.count} รายการ`;}col.appendChild(cell);});
+    grid.appendChild(col);
+  });
+}
+function renderQCFailTable(data){
+  const failItems=data.filter(item=>calculateStatus(item)==='QC ไม่ผ่าน').sort((a,b)=>{const ua=a.urgency==='ด่วนมาก'?0:a.urgency==='ด่วน'?1:2;const ub=b.urgency==='ด่วนมาก'?0:b.urgency==='ด่วน'?1:2;return ua-ub;});
+  const badge=document.getElementById('qcfail-count-badge');if(badge) badge.textContent=failItems.length;
+  const tbody=document.getElementById('qcfail-body');if(!tbody) return;
+  if(!failItems.length){tbody.innerHTML='<tr><td colspan="6" class="p-8 text-center text-emerald-500 font-bold">✅ ไม่มีรายการ QC ตรวจไม่ผ่าน</td></tr>';return;}
+  const frag=document.createDocumentFragment();
+  failItems.forEach(item=>{
+    const r=item.rawData||[];const tr=document.createElement('tr');tr.className='hover:bg-red-50 cursor-pointer transition bg-red-50/40';
+    tr.innerHTML=`<td class="p-3 md:p-4 font-mono font-bold text-xs text-red-700">${escapeHtml(item.id)}</td><td class="p-3 md:p-4"><p class="font-bold text-xs">${escapeHtml(r[COL.partName]||'')}</p><p class="text-[10px] text-slate-400">${escapeHtml(r[COL.partNo]||'-')}</p></td><td class="p-3 md:p-4 text-center text-xs">${escapeHtml(formatDisplayDate(r[COL.date]||''))}</td><td class="p-3 md:p-4 text-xs font-semibold text-red-700">${escapeHtml(r[COL.qcFail]||'-')}</td><td class="p-3 md:p-4 text-xs text-slate-600">${escapeHtml(r[COL.qcFailReason]||'-')}</td><td class="p-3 md:p-4 text-center">${getUrgencyBadgeHTML(item.urgency)}</td>`;
+    tr.addEventListener('click',()=>{loadById(item.id);});frag.appendChild(tr);
+  });
+  tbody.innerHTML='';tbody.appendChild(frag);
+}
+
+/* ================================================================
+   COST WIDGETS
+================================================================ */
+function renderCostWidgets(data){
+  const partMap={};
+  data.forEach(item=>{const r=item.rawData;if(!r) return;const key=`${r[COL.partName]||'ไม่ระบุ'}|||${r[COL.partNo]||''}`;if(!partMap[key]) partMap[key]={name:r[COL.partName]||'ไม่ระบุ',no:r[COL.partNo]||'-',parts:0,labor:0,count:0};partMap[key].parts+=parseFloat(r[COL.partsCost]||'0')||0;partMap[key].labor+=parseFloat(r[COL.laborCost]||'0')||0;partMap[key].count++;});
+  const topParts=Object.values(partMap).sort((a,b)=>(b.parts+b.labor)-(a.parts+a.labor)).slice(0,10);
+  const tbody=document.getElementById('cost-by-part-body');
+  if(tbody){if(topParts.length){const maxTotal=Math.max(...topParts.map(p=>p.parts+p.labor),1);tbody.innerHTML=topParts.map(p=>{const total=p.parts+p.labor;const avg=p.count>0?Math.round(total/p.count):0;const barPct=Math.round(total/maxTotal*100);return`<tr class="hover:bg-slate-50"><td class="p-3 md:p-4"><p class="font-bold text-xs">${escapeHtml(p.name)}</p><p class="text-[10px] text-slate-400">${escapeHtml(p.no)}</p><div class="cost-bar"><div class="cost-bar-fill" style="width:${barPct}%"></div></div></td><td class="p-3 md:p-4 text-center"><span class="bg-slate-100 px-2 py-1 rounded-full text-xs font-bold">${p.count}</span></td><td class="p-3 md:p-4 text-right text-xs">${formatBaht(p.parts)}</td><td class="p-3 md:p-4 text-right text-xs">${formatBaht(p.labor)}</td><td class="p-3 md:p-4 text-right"><span class="font-black text-sm text-emerald-700">฿${total.toLocaleString('th-TH')}</span></td><td class="p-3 md:p-4 text-right text-xs text-slate-500">${avg>0?'฿'+avg.toLocaleString('th-TH'):'<span class="text-slate-300">-</span>'}</td></tr>`;}).join('');}else{tbody.innerHTML='<tr><td colspan="6" class="p-8 text-center text-slate-400 italic">ยังไม่มีข้อมูลต้นทุน</td></tr>';}}
+  const monthMap={};data.forEach(item=>{const r=item.rawData;if(!r) return;const iso=parseDDMMYYYY(r[COL.date]);if(!iso) return;const key=iso.slice(0,7);if(!monthMap[key]) monthMap[key]={parts:0,labor:0};monthMap[key].parts+=parseFloat(r[COL.partsCost]||'0')||0;monthMap[key].labor+=parseFloat(r[COL.laborCost]||'0')||0;});
+  const sortedM=Object.keys(monthMap).sort();const mLabels=sortedM.map(k=>{const[y,m]=k.split('-');return`${m}/${y.slice(2)}`;});
+  const isDark=document.body.classList.contains('dark');const gridColor=isDark?'#1e293b':'#f1f5f9';const textColor=isDark?'#94a3b8':'#64748b';
+  const ctx7=document.getElementById('costMonthlyChart')?.getContext('2d');
+  if(ctx7){if(dashCharts.costMonthly){dashCharts.costMonthly.destroy();dashCharts.costMonthly=null;}dashCharts.costMonthly=new Chart(ctx7,{type:'bar',data:{labels:mLabels,datasets:[{label:'ค่าอะไหล่',data:sortedM.map(k=>monthMap[k].parts),backgroundColor:'#10b981',borderRadius:4},{label:'ค่าแรง',data:sortedM.map(k=>monthMap[k].labor),backgroundColor:'#06b6d4',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10},color:textColor}}},scales:{x:{stacked:true,ticks:{font:{size:10},color:textColor},grid:{color:gridColor}},y:{stacked:true,beginAtZero:true,ticks:{font:{size:10},color:textColor,callback:v=>'฿'+v.toLocaleString()},grid:{color:gridColor}}}}});}
+  const custMap={};data.forEach(item=>{const r=item.rawData;if(!r) return;const key=(r[COL.customer]||'ไม่ระบุ').trim();if(!custMap[key]) custMap[key]={parts:0,labor:0};custMap[key].parts+=parseFloat(r[COL.partsCost]||'0')||0;custMap[key].labor+=parseFloat(r[COL.laborCost]||'0')||0;});
+  const sortedC=Object.entries(custMap).sort((a,b)=>(b[1].parts+b[1].labor)-(a[1].parts+a[1].labor)).slice(0,8);
+  const ctx8=document.getElementById('costCustomerChart')?.getContext('2d');
+  if(ctx8){if(dashCharts.costCustomer){dashCharts.costCustomer.destroy();dashCharts.costCustomer=null;}dashCharts.costCustomer=new Chart(ctx8,{type:'bar',data:{labels:sortedC.map(e=>e[0]),datasets:[{label:'ค่าอะไหล่',data:sortedC.map(e=>e[1].parts),backgroundColor:'#10b981',borderRadius:4},{label:'ค่าแรง',data:sortedC.map(e=>e[1].labor),backgroundColor:'#06b6d4',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10},color:textColor}}},scales:{x:{stacked:true,beginAtZero:true,ticks:{font:{size:9},color:textColor,callback:v=>'฿'+v.toLocaleString()},grid:{color:gridColor}},y:{stacked:true,ticks:{font:{size:9},color:textColor},grid:{display:false}}}}});}
+  let grandParts=0,grandLabor=0;data.forEach(item=>{const r=item.rawData;if(!r) return;grandParts+=parseFloat(r[COL.partsCost]||'0')||0;grandLabor+=parseFloat(r[COL.laborCost]||'0')||0;});
+  const fmt=n=>'฿'+n.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:0});
+  const elP=document.getElementById('cost-total-parts');if(elP) elP.textContent=fmt(grandParts);
+  const elL=document.getElementById('cost-total-labor');if(elL) elL.textContent=fmt(grandLabor);
+  const elG=document.getElementById('cost-total-grand');if(elG) elG.textContent=fmt(grandParts+grandLabor);
+}
+function renderCostSummary(res){
+  if(!res||res.error) return;
+  const fmt=n=>'฿'+(parseFloat(n)||0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:0});
+  const elP=document.getElementById('cost-total-parts');if(elP) elP.textContent=fmt(res.totals?.parts??0);
+  const elL=document.getElementById('cost-total-labor');if(elL) elL.textContent=fmt(res.totals?.labor??0);
+  const elG=document.getElementById('cost-total-grand');if(elG) elG.textContent=fmt(res.totals?.grand??0);
+}
+function getRawField(item,key){const r=item.rawData||{};if(Array.isArray(r)) return r[COL[key]];return r[key]!==undefined?r[key]:r[COL[key]];}
+function findRepeatedRepairs(data,windowDays=15){
+  const groups={};
+  (data||[]).forEach(item=>{const rawDate=getRawField(item,'date')||item.date;const date=parseToDate(rawDate);if(!date) return;const partNoRaw=getRawField(item,'partNo')||item.partNo||'';const partNameRaw=getRawField(item,'partName')||item.partName||'';const partNo=String(partNoRaw).trim().toUpperCase();const partName=String(partNameRaw).trim().toUpperCase();const key=partName||partNo;if(!key) return;if(!groups[key]) groups[key]=[];groups[key].push({id:item.id||getRawField(item,'id')||'',part:partNameRaw||partNoRaw||'-',partNo:partNoRaw||'-',problem:getRawField(item,'problem')||item.problem||'',date,dateText:formatDisplayDate(rawDate)});});
+  const repeated=[];Object.values(groups).forEach(list=>{list.sort((a,b)=>a.date-b.date);for(let i=1;i<list.length;i++){const prev=list[i-1],curr=list[i];const daysGap=Math.round((curr.date-prev.date)/86400000);if(daysGap>=0&&daysGap<=windowDays){repeated.push({id:curr.id,previousId:prev.id,part:curr.part,partNo:curr.partNo,problem:curr.problem||prev.problem,daysGap,dateText:curr.dateText});}}});
+  return repeated.sort((a,b)=>a.daysGap-b.daysGap).slice(0,10);
+}
+function renderRepeatRepairList(items){
+  const repeatList=document.getElementById('repeat-repair-list');if(!repeatList) return;
+  if(items&&items.length>0){repeatList.innerHTML=items.map(item=>`<div class="p-2 bg-white rounded border border-orange-200 shadow-sm cursor-pointer hover:bg-orange-50 transition" onclick="switchView('history');setTimeout(()=>{const si=document.getElementById('searchInput');if(si){si.value='${escapeHtml(item.id||'')}';searchHistory();}},300)"><div class="flex justify-between items-start gap-2"><span class="font-bold text-orange-700 text-[11px]">${escapeHtml(String(item.part||''))}</span><span class="bg-orange-500 text-white text-[9px] px-1 rounded whitespace-nowrap">ซ้ำใน ${escapeHtml(String(item.daysGap||''))} วัน</span></div><p class="text-slate-500 text-[10px] mt-1">Ticket: ${escapeHtml(item.previousId||'-')} → ${escapeHtml(item.id||'-')}</p><p class="text-slate-500 text-[10px] mt-1 line-clamp-1">อาการ: ${escapeHtml(String(item.problem||''))}</p></div>`).join('');}
+  else{repeatList.innerHTML='<div class="flex flex-col items-center justify-center h-16 text-slate-400"><span class="text-xl">✅</span><p class="text-[10px]">ไม่พบงานซ่อมซ้ำ</p></div>';}
+}
+
+/* ================================================================
+   DEFECT ANALYSIS
+================================================================ */
+function renderDefectAnalysis(analysis){
+  const repeatList=document.getElementById('repeat-repair-list');const insightBox=document.getElementById('ai-insight-text');
+  if(!analysis||analysis.error){const fallbackRepeated=findRepeatedRepairs(filteredDashData.length?filteredDashData:globalHistoryData);renderRepeatRepairList(fallbackRepeated);if(insightBox) insightBox.innerHTML='<p class="text-slate-400 italic text-xs">โหลด AI Insight ไม่สำเร็จ แต่ยังคำนวณซ่อมซ้ำจากประวัติให้แล้ว</p>';return;}
+  if(repeatList){const repeated=analysis.repeatedFix&&analysis.repeatedFix.length>0?analysis.repeatedFix:findRepeatedRepairs(filteredDashData.length?filteredDashData:globalHistoryData);renderRepeatRepairList(repeated);}
+  if(insightBox){if(analysis.topProblems&&analysis.topProblems.length>0){const top3=analysis.topProblems.slice(0,3);const maxVal=Number(top3[0][1])||1;const top=top3[0];const barsHTML=top3.map((item,idx)=>{const label=escapeHtml(String(item[0]||''));const count=Number(item[1])||0;const pct=Math.round(count/maxVal*100);const barColor=idx===0?'#3b82f6':idx===1?'#60a5fa':'#93c5fd';return`<div class="insight-bar-row"><span class="insight-bar-label" title="${label}">${label}</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:${pct}%;background:${barColor};"></div></div><span class="insight-bar-count">${count}</span></div>`;}).join('');insightBox.innerHTML=`<div class="flex items-start gap-3"><div class="bg-blue-100 p-2 rounded-lg text-blue-600 text-lg flex-shrink-0">🤖</div><div class="flex-1 min-w-0"><p class="font-bold text-blue-900 mb-1">ตรวจพบ: ${escapeHtml(String(top[0]||''))}</p><p class="mb-3 text-xs">พบ <strong>${escapeHtml(String(top[1]||''))}</strong> ครั้ง — แนะนำ <strong>Root Cause Analysis</strong> หรือ <strong>PM</strong></p><div class="insight-bar-wrap"><p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Top อาการเสีย</p>${barsHTML}</div></div></div>`;}else{insightBox.innerHTML='<p class="text-slate-400 italic text-xs">ต้องการข้อมูลงานซ่อมเพิ่มขึ้น...</p>';}}
+}
+
+/* ================================================================
+   NAVIGATION
+================================================================ */
+const TAB_ACTIVE  ='bg-blue-700 hover:bg-blue-600 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap shadow-sm';
+const TAB_INACTIVE='bg-transparent hover:bg-blue-800 border border-blue-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white flex-1 md:flex-none text-center whitespace-nowrap';
+function switchView(view){
+  ['main','history','dash'].forEach(v=>{document.getElementById('view-'+v)?.classList.add('hidden');const tab=document.getElementById('tab-'+v);if(tab) tab.className=TAB_INACTIVE;});
+  document.getElementById('view-'+view)?.classList.remove('hidden');
+  const activeTab=document.getElementById('tab-'+view);if(activeTab) activeTab.className=TAB_ACTIVE;
+  currentView=view;
+  if(view==='history'){loadHistory();startAutoRefresh();}
+  else if(view==='dash'){loadDashboard();startAutoRefresh();}
+  else{stopAutoRefresh();document.getElementById('auto-refresh-indicator')?.classList.replace('flex','hidden');}
+}
+
+/* ================================================================
+   AI DASHBOARD
+================================================================ */
+function openDashboard(){
+  const btn=document.getElementById('tab-ai-dash');const orig=btn.innerHTML;btn.innerHTML='⏳ กำลังเปิด...';btn.disabled=true;
+  if(typeof google!=='undefined'&&google.script&&google.script.run){
+    google.script.run.withSuccessHandler(url=>{window.open(url+'?page=dashboard','_blank');btn.innerHTML=orig;btn.disabled=false;}).withFailureHandler(err=>{Swal.fire('เกิดข้อผิดพลาด','ไม่สามารถเปิด AI Dashboard: '+escapeHtml(err.message||''),'error');btn.innerHTML=orig;btn.disabled=false;}).getAppUrl();
+  } else {btn.innerHTML=orig;btn.disabled=false;Swal.fire('โหมดทดสอบ','ไม่สามารถเปิดในโหมดทดสอบ','info');}
+}
+
+/* ================================================================
+   PRINTING
+================================================================ */
+function printForm(){printCurrentForm();}
+function generateTicketHTML(data){
+  const e=escapeHtml;
+  return`<div class="form-instance"><table class="print-table" style="margin-top:10px;"><colgroup><col style="width:16%;"><col style="width:18%;"><col style="width:12%;"><col style="width:18%;"><col style="width:15%;"><col style="width:20%;"></colgroup><tr><td colspan="6" style="padding:6px !important;border-bottom:none !important;"><div style="display:flex;justify-content:space-between;align-items:center;width:100%;"><span style="font-size:11px;font-weight:bold;visibility:hidden;">No: ${e(data.id)}</span><span style="font-size:14px;font-weight:bold;">KANAECH ( THAILAND ) CO.,LTD</span><span style="font-size:11px;color:#333;font-weight:bold;">No: ${e(data.id)}</span></div></td></tr><tr><td colspan="6" align="center" style="font-size:13px;padding:4px !important;border-top:none !important;"><b>ใบแจ้งซ่อม แม่พิมพ์</b></td></tr><tr><td colspan="6" class="print-header">REPAIR DIE REPORT</td></tr><tr><td class="print-label">PART NAME</td><td colspan="2">${e(data.partName)}</td><td class="print-label">DATE</td><td colspan="2">${e(formatDisplayDate(data.date))}</td></tr><tr><td class="print-label">PART NO.</td><td colspan="2">${e(data.partNo)}</td><td class="print-label">PROCESS</td><td colspan="2">${e(data.process)}</td></tr><tr><td class="print-label">CUSTOMER</td><td colspan="2">${e(data.customer)}</td><td class="print-label">STEP</td><td colspan="2">${e(data.step)}</td></tr><tr><td class="print-label" style="white-space:nowrap;width:21%;">CHARACTER PROBLEM&nbsp;&nbsp;&nbsp;</td><td colspan="5" style="height:45px;vertical-align:top;">${e(data.problem)}</td></tr><tr><td class="print-label">REPORTER</td><td colspan="5">${e(data.reporter)}</td></tr><tr><td colspan="6" class="print-header">รายงานการซ่อม (REPAIR REPORT)</td></tr><tr><td class="print-label" style="text-align:center;">REPAIR DATE</td><td colspan="5">${e(formatDisplayDate(data.repairDate))}</td></tr><tr><td class="print-label" style="text-align:center;">REPAIR DETAIL</td><td colspan="5" style="height:55px;vertical-align:top;white-space:pre-wrap;">${e(data.repairDetail)}</td></tr><tr><td class="print-label">START</td><td>${e(data.start)}</td><td class="print-label">END</td><td>${e(data.end)}</td><td class="print-label">OPERATOR</td><td>${e(data.operator)}</td></tr><tr><td colspan="3" class="print-no-border"></td><td class="print-header" style="font-size:10px;">OPERATOR</td><td class="print-header" style="font-size:10px;">CHIEF</td><td class="print-header" style="font-size:10px;">MANAGER</td></tr><tr><td colspan="3" class="print-no-border"></td><td style="height:35px;text-align:center;vertical-align:bottom;">${e(data.operator)}</td><td style="text-align:center;vertical-align:bottom;">${e(data.chief)}</td><td style="text-align:center;vertical-align:bottom;">${e(data.manager)}</td></tr></table><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:bold;margin-top:3px;"><span>Rev.No.04</span><span>K-F-P-029</span></div><table style="width:100%;border-collapse:collapse;border:1.5px solid black;margin-top:4px;font-family:'Sarabun',sans-serif;font-size:10px;"><tr><td style="width:18%;border:1px solid black;padding:4px;vertical-align:middle;text-align:center;"><div id="qr-${e(String(data.id||'').replace(/[^a-zA-Z0-9_-]/g,'_'))}" style="width:60px;height:60px;display:block;margin:auto;"></div></td><td style="border:1px solid black;padding:6px 8px;vertical-align:middle;"><div style="font-size:10px;font-weight:bold;">เอกสารนี้ได้รับอนุมัติผ่านระบบอิเล็กทรอนิกส์ (MOLDSYNC PRO)</div><div style="font-size:10px;">อ้างอิงบันทึกใน System Log รหัส <span style="color:#dc2626;font-weight:bold;">[${e(data.id)}]</span></div></td><td style="width:32%;border:1px solid black;padding:5px 8px;vertical-align:top;font-size:9px;line-height:1.8;"><div><b>Electronic Approval :</b> MOLDSYNC PRO</div><div><b>System Log Ref &nbsp;&nbsp;&nbsp;:</b> ${e(data.id)}</div><div><b>Printed Date &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</b> ${new Date().toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'})} ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</div><div style="margin-top:4px;font-size:8px;color:#555;">Controlled Electronic Document / Uncontrolled When Printed</div></td></tr></table></div>`;
+}
+const MAX_PRINT_TICKETS=30;
+function renderAndPrint(items){
+  if(items.length>MAX_PRINT_TICKETS){Swal.fire('แจ้งเตือน',`เลือกได้สูงสุด ${MAX_PRINT_TICKETS} รายการ`,'warning');return;}
+  const area=document.getElementById('printArea');if(!area) return;area.innerHTML='';
+  for(let i=0;i<items.length;i+=2){const page=document.createElement('div');page.className='print-page';page.innerHTML=generateTicketHTML(items[i])+(i+1<items.length?generateTicketHTML(items[i+1]):'');area.appendChild(page);}
+  items.forEach(item=>{const safeId=String(item.id||'').replace(/[^a-zA-Z0-9_-]/g,'_');const el=document.getElementById('qr-'+safeId);if(el&&item.id){try{el.textContent='';let qcName=item.qcApprove;if(!qcName&&item.rawData&&item.rawData.length>17) qcName=item.rawData[17];if(!qcName||String(qcName).trim()===''||qcName==='undefined') qcName='-';new QRCode(el,{text:`ID: ${item.id}\nQC: ${qcName}`,width:80,height:80,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent=item.id;}}});
+  setTimeout(()=>window.print(),300);
+}
+function printSelectedTickets(){
+  const selected=Array.from(document.querySelectorAll('.ticket-select:checked')).map(cb=>cb.value);
+  if(!selected.length){Swal.fire('แจ้งเตือน','กรุณาเลือกรายการที่ต้องการพิมพ์','info');return;}
+  const items=globalHistoryData.filter(item=>selected.includes(item.id)).map(item=>{const r=item.rawData;return{id:item.id,partName:r[COL.partName],partNo:r[COL.partNo],customer:r[COL.customer],date:r[COL.date],process:r[COL.process],step:r[COL.step],problem:r[COL.problem],reporter:r[COL.reporter],repairDetail:r[COL.repairDetail],start:convertToInputTime(r[COL.start]),end:convertToInputTime(r[COL.end]),operator:r[COL.operator],chief:r[COL.chief],manager:r[COL.manager],repairDate:r[COL.repairDate],qcApprove:r[COL.qcApprove],rawData:r};});
+  renderAndPrint(items);
+}
+function printCurrentForm(){
+  const data={};document.getElementById('modernForm').querySelectorAll('input,select,textarea').forEach(el=>{if(el.name) data[el.name]=el.value;});
+  renderAndPrint([data]);
+}
+
+/* ================================================================
+   LOGOUT
+   [FIX] เพิ่ม sessionStorage.clear() ล้าง token ด้วย
+================================================================ */
+function doLogout(){
+  Swal.fire({title:'ออกจากระบบ?',icon:'question',showCancelButton:true,confirmButtonText:'ออกจากระบบ',cancelButtonText:'ยกเลิก',confirmButtonColor:'#ef4444'}).then(r=>{
+    if(!r.isConfirmed) return;
+    stopAutoRefresh();
+    if(typeof google!=='undefined'&&google.script&&google.script.run){
+      google.script.run
+        .withSuccessHandler(()=>{})
+        .withFailureHandler(e=>console.warn('Logout log failed:',e))
+        .saveSystemLog({
+          username: sessionStorage.getItem('ms_username')||'',
+          name:     sessionStorage.getItem('ms_user')||'',
+          role:     sessionStorage.getItem('ms_role')||'',
+          action:   'LOGOUT',target:'',detail:'ออกจากระบบ'
+        });
+    }
+    // [FIX] ล้าง token และข้อมูล session ทั้งหมด
+    sessionStorage.clear();
+    if(typeof google!=='undefined'&&google.script&&google.script.run){
+      google.script.run.withSuccessHandler(url=>{window.top.location.href=url+'?page=login';}).getAppUrl();
+    }
+  });
+}
+
+/* ================================================================
+   INIT
+   [FIX] ตรวจ ms_token และ ms_role ก่อนโหลด
+         ถ้าไม่มีทั้งคู่ → redirect login ทันที
+================================================================ */
+window.onload = function(){
+  if(localStorage.getItem('ms_dark')==='1'){
+    isDarkMode=true;document.body.classList.add('dark');
+    document.getElementById('btn-darkmode').textContent='☀️';
+  }
+
+  const role  = sessionStorage.getItem('ms_role')     || '';
+  const token = sessionStorage.getItem('ms_token')    || '';
+  const name  = sessionStorage.getItem('ms_user')     || '';
+  const username = sessionStorage.getItem('ms_username') || '';
+
+  // [FIX] ต้องมีทั้ง role และ token จึงจะเข้าใช้งานได้
+  if(!role || !token){
+    if(typeof google!=='undefined'&&google.script&&google.script.run){
+      google.script.run.withSuccessHandler(url=>{window.top.location.href=url+'?page=login';}).getAppUrl();
+    }
+    return;
+  }
+
+  document.querySelectorAll('[data-input]:not([data-fp-initialized])').forEach(el=>{
+    flatpickr(el,{dateFormat:'d/m/Y',allowInput:true,disableMobile:false});el.setAttribute('data-fp-initialized','1');
+  });
+  document.querySelectorAll('[data-time]:not([data-fp-initialized])').forEach(el=>{
+    flatpickr(el,{enableTime:true,noCalendar:true,dateFormat:'H:i',time_24hr:true,allowInput:true,disableMobile:false});el.setAttribute('data-fp-initialized','1');
+  });
+  document.querySelectorAll('[data-fp-filter]').forEach(el=>{
+    flatpickr(el,{dateFormat:'d/m/Y',allowInput:true,disableMobile:false,onChange:()=>applyDashboardFilters()});
+  });
+
+  document.getElementById('userRole').value=role;
+  const roleDisplay={
+    reporter:   {label:'👷 Production',   cls:'bg-blue-100 text-blue-700'},
+    technician: {label:'🔧 Maintenance',  cls:'bg-green-100 text-green-700'},
+    qc:         {label:'🔍 QC/Supervisor',cls:'bg-yellow-100 text-yellow-700'},
+    manager:    {label:'👨‍💼 Manager',      cls:'bg-purple-100 text-purple-700'},
+  };
+  const rd=roleDisplay[role]||{label:escapeHtml(role),cls:'bg-slate-100 text-slate-700'};
+  document.getElementById('displayName').textContent=name||username;
+  const badge=document.getElementById('displayRole');badge.textContent=rd.label;badge.className=`text-[10px] px-2 py-1 rounded-full font-semibold ${rd.cls}`;
+
+  if(role==='manager'){
+    const adminBtn=document.createElement('button');
+    adminBtn.textContent='👥 จัดการ User';
+    adminBtn.className='bg-transparent hover:bg-purple-800 border border-purple-400 px-3 md:px-4 py-2 rounded-full font-semibold transition text-white text-xs whitespace-nowrap';
+    adminBtn.addEventListener('click',()=>{
+      google.script.run.withSuccessHandler(url=>{window.open(url+'?page=admin','_blank');}).getAppUrl();
+    });
+    document.querySelector('.nav-gradient .flex.flex-row').appendChild(adminBtn);
+  }
+
+  applyRolePermissions();
+  loadHistory();
+};
+</script>
+</body>
+</html>

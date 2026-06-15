@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <title>Monthly Mold Repair Report</title>
+  <style>
+    body { font-family:'Sarabun',sans-serif; background:#f1f5f9; color:#1e293b; margin:0; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+        background: white;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+      .max-w-6xl { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #preview-wrap {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #report-content {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #mr-print-area {
+        width: 210mm;
+        height: 297mm;
+        padding: 6mm 7mm;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+      }
+      #main-table-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      #main-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1.5px solid #1f4e79;
+        table-layout: fixed;
+        flex: 1;
+      }
+      #main-table td, #main-table th {
+        font-size: 7pt;
+        line-height: 1.3;
+      }
+      .row-title td {
+        font-size: 12pt !important;
+        font-weight: bold;
+        padding: 5px 8px !important;
+        text-align: center;
+        background: #1f4e79 !important;
+        color: #fff !important;
+        letter-spacing: 0.5px;
+      }
+      .row-subhead td {
+        font-size: 8.5pt !important;
+        font-weight: bold;
+        padding: 4px 7px !important;
+        border: 1px solid #93c5fd;
+      }
+      .row-colhead th {
+        font-size: 8pt !important;
+        font-weight: bold;
+        padding: 4px 3px !important;
+        border: 1px solid #4338ca;
+        background: #3730a3 !important;
+        color: #fff !important;
+        text-align: center;
+      }
+      .row-data td {
+        font-size: 7.5pt !important;
+        padding: 3px 4px !important;
+        border: 1px solid #c7d2fe;
+        vertical-align: middle;
+      }
+      .row-blank td {
+        border: 1px solid #c7d2fe;
+        padding: 0 !important;
+      }
+      .row-total td {
+        font-size: 8pt !important;
+        padding: 4px 7px !important;
+        border: 1px solid #6366f1;
+        background: #e0e7ff !important;
+      }
+      #print-footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 7pt;
+        color: #94a3b8;
+        margin-top: 3px;
+        padding: 0 2px;
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ Header Bar ══ -->
+<div class="no-print bg-indigo-800 text-white px-4 py-3 shadow-lg flex flex-wrap items-center gap-3">
+  <div class="flex items-center gap-2">
+    <span class="text-lg font-black tracking-tight">📄 MONTHLY MOLD REPAIR REPORT</span>
+    <span class="text-indigo-300 text-xs font-light">K-F-M-013</span>
+  </div>
+  <div class="flex-1"></div>
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="flex flex-col gap-0.5">
+      <label class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">เดือน</label>
+      <select id="mr-month" class="bg-indigo-700 border border-indigo-500 text-white text-sm rounded px-2 py-1.5 outline-none focus:border-indigo-300">
+        <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option>
+        <option value="03">มีนาคม</option><option value="04">เมษายน</option>
+        <option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option>
+        <option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option>
+        <option value="09">กันยายน</option><option value="10">ตุลาคม</option>
+        <option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+      </select>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <label class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">ปี (ค.ศ.)</label>
+      <input type="number" id="mr-year" class="bg-indigo-700 border border-indigo-500 text-white text-sm rounded px-2 py-1.5 outline-none focus:border-indigo-300 w-20" placeholder="2026">
+    </div>
+    <button onclick="loadReport()" class="bg-white text-indigo-800 text-sm px-4 py-1.5 rounded font-bold hover:bg-indigo-100 transition active:scale-95">
+      🔍 โหลดข้อมูล
+    </button>
+    <button onclick="window.print()" id="btn-print" class="hidden bg-gray-900 text-white text-sm px-4 py-1.5 rounded font-bold hover:bg-black transition active:scale-95">
+      🖨️ พิมพ์
+    </button>
+    <button onclick="exportCSV()" id="btn-csv" class="hidden bg-emerald-600 text-white text-sm px-4 py-1.5 rounded font-bold hover:bg-emerald-700 transition active:scale-95">
+      📥 Export CSV
+    </button>
+    <span id="mr-status" class="text-indigo-200 text-xs italic"></span>
+  </div>
+</div>
+
+<!-- ══ Main Content ══ -->
+<div class="max-w-6xl mx-auto px-4 py-6">
+  <div id="preview-wrap" class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
+    <div id="report-content" class="p-6">
+      <div class="text-center py-16 text-slate-400">
+        <p class="text-4xl mb-3">📋</p>
+        <p class="text-sm italic">เลือกเดือนและปี แล้วกด "โหลดข้อมูล"</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let mrData = null;
+
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDisplayDate(dateStr){
+  if(!dateStr) return '';
+  const s=String(dateStr).trim();
+  if(s.match(/^\d{4}-\d{2}-\d{2}/)){const p=s.split('-');return`${p[2]}/${p[1]}/${p[0]}`;}
+  return s;
+}
+function getThaiMonth(m){
+  const names=['','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+               'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  return names[parseInt(m,10)]||m;
+}
+
+function loadReport(){
+  const month=document.getElementById('mr-month').value;
+  const year=document.getElementById('mr-year').value;
+  if(!year){Swal.fire('⚠️','กรุณาระบุปี','warning');return;}
+  const status=document.getElementById('mr-status');
+  const content=document.getElementById('report-content');
+  status.textContent='กำลังโหลด...';
+  content.innerHTML='<div class="text-center py-16 text-slate-400"><p class="text-4xl mb-3 animate-pulse">⏳</p><p class="text-sm">กำลังโหลดข้อมูล...</p></div>';
+  document.getElementById('btn-print').classList.add('hidden');
+  document.getElementById('btn-csv').classList.add('hidden');
+  if(typeof google==='undefined'||!google.script||!google.script.run){
+    status.textContent='โหมดทดสอบ'; return;
+  }
+  google.script.run
+    .withSuccessHandler(res=>{
+      if(res.error){status.textContent='Error: '+res.error;return;}
+      mrData=res;
+      renderReport(res);
+      status.textContent=`พบ ${res.rows.length} รายการ`;
+      if(res.rows.length>0){
+        document.getElementById('btn-print').classList.remove('hidden');
+        document.getElementById('btn-csv').classList.remove('hidden');
+      }
+    })
+    .withFailureHandler(e=>{status.textContent='Error: '+e.message;})
+    .getMonthlyReportData({month,year});
+}
+
+function renderReport(res){
+  const content=document.getElementById('report-content');
+  const monthName=getThaiMonth(res.month);
+
+  if(!res.rows.length){
+    content.innerHTML=`<div class="text-center py-16 text-slate-400"><p class="text-4xl mb-3">📭</p><p class="text-sm italic">ไม่มีข้อมูลการซ่อมในเดือน ${monthName} ${res.year}</p></div>`;
+    return;
+  }
+
+  // data rows
+  const dataRows = res.rows.map((r,i)=>`
+    <tr class="row-data" style="background:${i%2===1?'#f0f4ff':'#ffffff'}">
+      <td style="border:1px solid #c7d2fe;padding:4px 5px;text-align:center;font-size:10px;white-space:nowrap;">${escapeHtml(formatDisplayDate(r.date))}</td>
+      <td style="border:1px solid #c7d2fe;padding:4px 5px;font-size:10px;font-weight:600;">${escapeHtml(r.partName)}</td>
+      <td style="border:1px solid #c7d2fe;padding:4px 5px;text-align:center;font-size:10px;">${escapeHtml(r.partNo||'-')}</td>
+      <td style="border:1px solid #c7d2fe;padding:4px 5px;text-align:center;font-size:10px;">${escapeHtml(r.model||'-')}</td>
+      <td style="border:1px solid #c7d2fe;padding:4px 5px;font-size:10px;word-break:break-word;">${escapeHtml(r.detail||'-')}</td>
+    </tr>`).join('');
+
+  // blank rows — เต็มหน้า A4 ประมาณ 35 แถวรวมทั้งหมด
+  const TARGET_ROWS = 28;
+  const blankCount = Math.max(0, TARGET_ROWS - res.rows.length);
+  const blankRows = Array(blankCount).fill(`
+    <tr class="row-blank" style="height:19px;">
+      <td style="border:1px solid #c7d2fe;"></td>
+      <td style="border:1px solid #c7d2fe;"></td>
+      <td style="border:1px solid #c7d2fe;"></td>
+      <td style="border:1px solid #c7d2fe;"></td>
+      <td style="border:1px solid #c7d2fe;"></td>
+    </tr>`).join('');
+
+  const printedDate = new Date().toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'})
+                    + ' ' + new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+
+  content.innerHTML=`
+    <div id="mr-print-area" style="font-family:'Sarabun',Arial,sans-serif;">
+
+      <!-- ── Main Table wrapper (flex ให้ยืดเต็มหน้า) ── -->
+      <div id="main-table-wrap">
+        <table id="main-table" style="width:100%;border-collapse:collapse;border:1.5px solid #1f4e79;table-layout:fixed;">
+          <colgroup>
+            <col style="width:11%;">
+            <col style="width:21%;">
+            <col style="width:17%;">
+            <col style="width:8%;">
+            <col style="width:43%;">
+          </colgroup>
+
+          <!-- Title -->
+          <tr class="row-title">
+            <td colspan="5" style="background:#1f4e79;color:#fff;text-align:center;font-size:14px;font-weight:bold;padding:7px;letter-spacing:.5px;">
+              MONTHLY MOLD REPAIR REPORT
+            </td>
+          </tr>
+
+          <!-- Month / Doc No -->
+          <tr class="row-subhead">
+            <td colspan="3" style="padding:5px 8px;font-size:11px;font-weight:bold;border:1px solid #93c5fd;">
+              MONTH: ${monthName}&nbsp;&nbsp;&nbsp; YEAR: ${res.year}
+            </td>
+            <td colspan="2" style="padding:5px 8px;font-size:11px;font-weight:900;text-align:right;border:1px solid #93c5fd;color:#0f2a4a;letter-spacing:0.5px;">
+              K-F-M-013
+            </td>
+          </tr>
+
+          <!-- Column Headers -->
+          <tr class="row-colhead" style="background:#3730a3;">
+            <th style="border:1px solid #4338ca;padding:5px 3px;color:#fff;font-size:10px;text-align:center;">DATE</th>
+            <th style="border:1px solid #4338ca;padding:5px 3px;color:#fff;font-size:10px;text-align:center;">PART NAME</th>
+            <th style="border:1px solid #4338ca;padding:5px 3px;color:#fff;font-size:10px;text-align:center;">PART No.</th>
+            <th style="border:1px solid #4338ca;padding:5px 3px;color:#fff;font-size:10px;text-align:center;">MODEL</th>
+            <th style="border:1px solid #4338ca;padding:5px 3px;color:#fff;font-size:10px;text-align:center;">DETAIL (PROBLEM)</th>
+          </tr>
+
+          ${dataRows}
+          ${blankRows}
+
+          <!-- Total -->
+          <tr class="row-total" style="background:#e0e7ff;">
+            <td colspan="4" style="border:1px solid #6366f1;padding:5px 8px;font-size:10px;font-weight:bold;text-align:right;color:#3730a3;">
+              TOTAL REPAIRS THIS MONTH
+            </td>
+            <td style="border:1px solid #6366f1;padding:5px 8px;font-size:13px;font-weight:900;text-align:center;color:#3730a3;">
+              ${res.rows.length}
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- ── Footer ── -->
+      <div id="print-footer" style="display:flex;justify-content:space-between;font-size:9px;margin-top:6px;padding:0 2px;">
+        <span style="color:#0f2a4a;font-weight:900;">Rev.No.00</span>
+        <span style="color:#94a3b8;">Printed: ${printedDate}</span>
+        <span style="color:#0f2a4a;font-weight:900;">K-F-M-013</span>
+      </div>
+    </div>`;
+}
+
+function exportCSV(){
+  if(!mrData||!mrData.rows.length){Swal.fire('ไม่มีข้อมูล','','info');return;}
+  const monthName=getThaiMonth(mrData.month);
+  const headers=['DATE','PART NAME','PART No.','MODEL','DETAIL'];
+  const rows=mrData.rows.map(r=>[
+    formatDisplayDate(r.date),r.partName,r.partNo||'',r.model||'',r.detail||''
+  ].map(v=>'"'+(v||'').replace(/"/g,'""')+'"'));
+  const csv='\uFEFF'+[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`Monthly_Report_${monthName}_${mrData.year}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+window.onload=function(){
+  const now=new Date();
+  document.getElementById('mr-month').value=String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('mr-year').value=now.getFullYear();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOLDSYNC PRO — Mold Repair Records K-F-M-009</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root { --nav:#0f172a; --blue:#2563eb; --border:#e2e8f0; --bg:#f1f5f9; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Sarabun',sans-serif; background:var(--bg); color:#1e293b; min-height:100vh; }
+
+    nav { background:var(--nav); color:#fff; padding:10px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:200; box-shadow:0 2px 12px rgba(0,0,0,.4); }
+    nav .brand { display:flex; align-items:center; gap:10px; }
+    nav h1 { font-size:1.1rem; font-weight:800; }
+    nav h1 .b { color:#60a5fa; }
+    nav h1 .m { color:#64748b; font-weight:300; }
+    .nav-btns { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { padding:6px 14px; border-radius:20px; border:none; cursor:pointer; font-family:'Sarabun',sans-serif; font-size:.8rem; font-weight:600; transition:all .15s; white-space:nowrap; }
+    .btn-outline { background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.35); }
+    .btn-outline:hover { background:rgba(255,255,255,.1); }
+    .btn-green  { background:#16a34a; color:#fff; }
+    .btn-green:hover { background:#15803d; }
+    .btn-dark   { background:#1e293b; color:#fff; border:1.5px solid #334155; }
+    .btn-dark:hover { background:#0f172a; }
+    .btn-violet { background:transparent; color:#c4b5fd; border:1.5px solid #7c3aed; }
+    .btn-violet:hover { background:rgba(124,58,237,.15); }
+    .btn-red    { background:transparent; color:#f87171; border:1.5px solid #f87171; }
+    .btn-red:hover { background:rgba(248,113,113,.1); }
+
+    .sbar { background:#fff; border-bottom:1px solid var(--border); padding:6px 20px; display:flex; align-items:center; justify-content:space-between; }
+    .role-pill { font-size:.65rem; padding:2px 10px; border-radius:20px; font-weight:700; }
+
+    .wrapper { max-width:980px; margin:0 auto; padding:20px 14px 60px; }
+
+    .cbar { background:#fff; border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+    .cbar label { display:block; font-size:.68rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+    .cbar input, .cbar select { font-family:'Sarabun',sans-serif; border:1.5px solid var(--border); border-radius:7px; padding:6px 10px; font-size:.82rem; outline:none; background:#f8fafc; color:#1e293b; transition:border-color .15s; }
+    .cbar input:focus, .cbar select:focus { border-color:var(--blue); background:#fff; }
+    .cbar .sw { flex:1; min-width:180px; }
+    .cbar .sw input { width:100%; }
+    .cbtn { padding:7px 16px; border-radius:7px; border:none; font-family:'Sarabun',sans-serif; font-size:.8rem; font-weight:600; cursor:pointer; transition:all .15s; }
+    .cbtn-blue  { background:var(--blue); color:#fff; }
+    .cbtn-blue:hover { background:#1d4ed8; }
+    .cbtn-slate { background:#e2e8f0; color:#475569; }
+    .cbtn-slate:hover { background:#cbd5e1; }
+
+    .card { background:#fff; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .card-head { padding:12px 18px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .card-head h2 { font-size:.95rem; font-weight:700; }
+    table.list { width:100%; border-collapse:collapse; font-size:.82rem; }
+    table.list thead th { padding:9px 12px; background:#f1f5f9; text-align:left; font-size:.66rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border); }
+    table.list tbody tr { border-bottom:1px solid #f1f5f9; transition:background .1s; }
+    table.list tbody tr:hover { background:#f8fafc; }
+    table.list tbody tr:last-child { border-bottom:none; }
+    table.list tbody td { padding:9px 12px; }
+    .mono { font-family:'Courier New',monospace; font-weight:700; color:var(--blue); font-size:.75rem; }
+    .badge { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:20px; font-size:.66rem; font-weight:700; white-space:nowrap; }
+    .bd-done { background:#dcfce7; color:#15803d; }
+    .bd-wip  { background:#dbeafe; color:#1d4ed8; }
+    .bd-wqc  { background:#f3e8ff; color:#7c3aed; }
+    .bd-pend { background:#fef3c7; color:#b45309; }
+    .bd-qcf  { background:#fee2e2; color:#b91c1c; }
+    .empty { padding:40px; text-align:center; color:#94a3b8; }
+    .cb { width:15px; height:15px; cursor:pointer; }
+
+    .part-link { cursor:pointer; color:#1e293b; font-size:.83rem; font-weight:700; display:inline-flex; align-items:center; gap:5px; transition:color .15s; }
+    .part-link:hover { color:var(--blue); }
+    .part-link .hist-icon { font-size:.7rem; background:#dbeafe; color:#1d4ed8; border-radius:4px; padding:1px 5px; font-weight:700; white-space:nowrap; }
+
+    /* MODALS */
+    .modal-ov { display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); backdrop-filter:blur(4px); z-index:300; overflow-y:auto; padding:20px 14px; align-items:flex-start; justify-content:center; }
+    .modal-ov.open { display:flex; }
+    .mbox { background:#fff; border-radius:14px; width:100%; max-width:740px; box-shadow:0 20px 60px rgba(0,0,0,.25); animation:up .2s ease; }
+    @keyframes up { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+    .mhead { padding:16px 22px; background:var(--nav); color:#fff; border-radius:14px 14px 0 0; display:flex; align-items:center; justify-content:space-between; }
+    .mhead h3 { font-size:.95rem; font-weight:700; }
+    .mclose { background:rgba(255,255,255,.15); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:.9rem; display:flex; align-items:center; justify-content:center; }
+    .mclose:hover { background:rgba(255,255,255,.25); }
+    .mbody { padding:22px; overflow-y:auto; max-height:68vh; }
+    .mfoot { padding:14px 22px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; }
+    .mbtn { padding:8px 20px; border-radius:9px; border:none; font-family:'Sarabun',sans-serif; font-size:.83rem; font-weight:600; cursor:pointer; transition:all .15s; }
+    .mbtn-save   { background:#16a34a; color:#fff; }
+    .mbtn-save:hover   { background:#15803d; }
+    .mbtn-print  { background:#1e293b; color:#fff; }
+    .mbtn-print:hover  { background:#0f172a; }
+    .mbtn-cancel { background:#e2e8f0; color:#475569; }
+    .mbtn-cancel:hover { background:#cbd5e1; }
+
+    .fg { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+    .fg .c2 { grid-column:span 2; }
+    .fg label { display:block; font-size:.68rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+    .fg input, .fg textarea, .fg select { font-family:'Sarabun',sans-serif; border:1.5px solid var(--border); border-radius:7px; padding:7px 10px; font-size:.85rem; outline:none; color:#1e293b; background:#fff; width:100%; transition:border-color .15s; }
+    .fg input:focus, .fg textarea:focus, .fg select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .fg input:disabled, .fg textarea:disabled, .fg select:disabled { background:#f8fafc; opacity:.6; cursor:not-allowed; }
+    .fg textarea { resize:vertical; min-height:64px; }
+    .sec { font-size:.67rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.08em; padding-bottom:7px; margin-bottom:4px; border-bottom:2px solid var(--border); display:flex; align-items:center; gap:7px; margin-top:4px; }
+    .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+
+    .ck-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .ck-table th { background:#f1f5f9; padding:6px 8px; font-size:.64rem; font-weight:700; color:#64748b; text-transform:uppercase; border:1px solid var(--border); }
+    .ck-table td { padding:4px 8px; border:1px solid var(--border); }
+    .ck-table tr:nth-child(even) td { background:#fafafa; }
+    .ck-table input[type=text] { width:100%; border:none; background:transparent; font-family:'Sarabun',sans-serif; font-size:.8rem; outline:none; padding:1px 0; }
+    .ck-table select { font-family:'Sarabun',sans-serif; font-size:.78rem; border:1px solid var(--border); border-radius:5px; padding:1px 3px; }
+    .cost-box { background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:7px; padding:9px 12px; font-weight:700; color:#15803d; font-size:.88rem; margin-top:4px; }
+
+    /* HISTORY MODAL */
+    #histModal { display:none; position:fixed; inset:0; background:rgba(15,23,42,.6); backdrop-filter:blur(5px); z-index:400; padding:20px 14px; align-items:flex-start; justify-content:center; overflow-y:auto; }
+    #histModal.open { display:flex; }
+    .hist-box { background:#fff; border-radius:14px; width:100%; max-width:700px; box-shadow:0 24px 64px rgba(0,0,0,.3); animation:up .2s ease; }
+    .hist-head { padding:0; background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%); border-radius:14px 14px 0 0; overflow:hidden; }
+    .hist-head-inner { padding:18px 22px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .hist-head-title { color:#fff; }
+    .hist-head-title h3 { font-size:1rem; font-weight:800; margin-bottom:3px; }
+    .hist-head-title p  { font-size:.75rem; color:#94a3b8; }
+    .hist-head-stats { display:flex; gap:10px; margin-top:12px; padding:10px 22px; background:rgba(255,255,255,.05); border-top:1px solid rgba(255,255,255,.1); }
+    .hstat { text-align:center; flex:1; }
+    .hstat .n { font-size:1.2rem; font-weight:800; color:#fff; line-height:1; }
+    .hstat .l { font-size:.6rem; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+    .hist-body { padding:16px 20px; overflow-y:auto; max-height:62vh; }
+    .hist-foot { padding:12px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; }
+    .hist-item { border:1px solid var(--border); border-radius:10px; margin-bottom:10px; overflow:hidden; transition:box-shadow .15s; }
+    .hist-item:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .hist-item-head { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border-bottom:1px solid var(--border); }
+    .hist-item-id   { font-family:'Courier New',monospace; font-weight:700; color:var(--blue); font-size:.75rem; }
+    .hist-item-date { font-size:.72rem; color:#64748b; }
+    .hist-item-body { padding:10px 14px; font-size:.82rem; }
+    .hist-row   { display:flex; gap:8px; margin-bottom:5px; }
+    .hist-label { font-size:.68rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; min-width:80px; flex-shrink:0; padding-top:1px; }
+    .hist-val   { color:#334155; line-height:1.45; }
+    .hist-loading { text-align:center; padding:40px 20px; color:#94a3b8; }
+    .hist-loading .spin { width:32px; height:32px; border:3px solid #e2e8f0; border-top-color:var(--blue); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 12px; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .status-pill { display:inline-block; padding:2px 9px; border-radius:20px; font-size:.65rem; font-weight:700; white-space:nowrap; }
+    .sp-done { background:#dcfce7; color:#15803d; }
+    .sp-wip  { background:#dbeafe; color:#1d4ed8; }
+    .sp-wqc  { background:#f3e8ff; color:#7c3aed; }
+    .sp-pend { background:#fef3c7; color:#b45309; }
+    .sp-qcf  { background:#fee2e2; color:#b91c1c; }
+    .hist-timeline { position:relative; padding-left:20px; }
+    .hist-timeline::before { content:''; position:absolute; left:6px; top:16px; bottom:16px; width:2px; background:var(--border); }
+    .hist-timeline .hist-item { position:relative; }
+    .hist-timeline .hist-item::before { content:''; position:absolute; left:-17px; top:18px; width:10px; height:10px; border-radius:50%; background:var(--blue); border:2px solid #fff; box-shadow:0 0 0 2px var(--blue); }
+
+    /* QR MODAL */
+    #qrModal .mbox { max-width:520px; }
+    .qr-info-card { background:#f8fafc; border:1.5px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:16px; display:none; }
+    .qr-info-card.show { display:block; }
+    .qr-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:.8rem; }
+    .qr-info-grid .qi-label { font-size:.63rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:1px; }
+    .qr-info-grid .qi-val   { font-weight:700; color:#1e293b; font-size:.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .qr-info-grid .qi-full  { grid-column:span 2; }
+    .qr-label-preview { border:2.5px dashed #cbd5e1; border-radius:12px; padding:20px; text-align:center; background:#fff; display:none; }
+    .qr-label-preview.show { display:block; }
+    .qr-label-box { border:2px solid #0f172a; border-radius:10px; padding:14px 18px; display:inline-block; min-width:220px; text-align:center; background:#fff; }
+    .qr-label-box .ql-brand  { font-size:7.5px; font-weight:800; color:#2563eb; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px; }
+    .qr-label-box .ql-name   { font-size:13px; font-weight:800; margin-bottom:1px; line-height:1.2; }
+    .qr-label-box .ql-no     { font-size:10px; color:#64748b; margin-bottom:6px; font-weight:600; }
+    .qr-label-box .ql-meta   { font-size:8.5px; color:#475569; line-height:1.7; margin-bottom:6px; text-align:left; }
+    .qr-label-box .ql-meta b { color:#0f172a; }
+    .qr-label-box .ql-divider{ border:none; border-top:1px solid #e2e8f0; margin:6px 0; }
+    .qr-label-box .ql-scan   { font-size:9px; color:#94a3b8; margin-top:4px; }
+    .qr-label-box .ql-url    { font-size:7px; color:#cbd5e1; word-break:break-all; margin-top:3px; line-height:1.4; }
+    #qr-canvas-wrap { width:150px; height:150px; margin:0 auto 6px; }
+    #qr-canvas-wrap img, #qr-canvas-wrap canvas { width:150px !important; height:150px !important; }
+    .qr-data-section { margin-top:14px; }
+    .qr-data-label { font-size:.68rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .qr-data-box { background:#0f172a; border-radius:8px; padding:10px 14px; font-family:'Courier New',monospace; font-size:.72rem; color:#94a3b8; word-break:break-all; line-height:1.7; white-space:pre-wrap; max-height:110px; overflow-y:auto; }
+    .qr-data-box span.hl { color:#60a5fa; }
+    #qr-scan-banner { display:none; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:10px 16px; margin-bottom:14px; font-size:.82rem; color:#1d4ed8; align-items:center; gap:10px; }
+    #qr-scan-banner.show { display:flex; }
+
+    #toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:9px 20px; border-radius:22px; font-size:.82rem; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,.3); z-index:999; opacity:0; pointer-events:none; transition:opacity .25s; white-space:nowrap; }
+    #toast.show { opacity:1; }
+
+    /* ══════════════════════════════════════════════════════════════
+       PRINT — 2 แผ่นต่อ 1 หน้า A4 แบบ balanced
+       ══════════════════════════════════════════════════════════════
+       A4 portrait  : 297mm × 210mm
+       @page margin : 5mm ทุกด้าน
+       พื้นที่ใช้ได้  : สูง 287mm  กว้าง 200mm
+       gap ระหว่าง 2 form : 5mm
+       แต่ละ form    : (287 - 5) / 2 = 141mm
+       pf-table      : 141 - 8mm (footer) = 133mm
+
+       Row heights รวม = 133mm:
+         pr-title        11mm
+         pr-info × 2     7mm × 2 = 14mm
+         pr-gap          11mm
+         pr-time          5mm
+         pr-problem-head  6mm
+         pr-problem      23mm
+         pr-maint-head    6mm
+         pr-maint        38mm
+         pr-sign-space   12mm
+         pr-sign-label    5mm
+         ─────────────────────
+         รวม            133mm ✓
+    ══════════════════════════════════════════════════════════════ */
+    .print-area { display:none; }
+
+    @media print {
+  @page { size:A4 portrait; margin:5mm; }
+
+  html, body {
+    width:200mm !important;
+    margin:0 !important;
+    padding:0 !important;
+    background:#fff !important;
+    /* ลบ height:297mm ออก — ห้ามบังคับความสูง body */
+  }
+
+  nav, .sbar, .wrapper, .modal-ov,
+  #histModal, #qrModal, #toast { display:none !important; }
+
+  .print-area { display:block !important; width:200mm; margin:0 auto; }
+
+  /* ── หน้า: ไม่กำหนด height ตายตัว ใช้ grid แค่จัด layout ── */
+  .p-page {
+    width:200mm;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:5mm;
+    page-break-after:always;
+    break-after:page;
+  }
+  .p-page:last-child {
+    page-break-after:avoid;
+    break-after:avoid;
+  }
+
+  /* ── wrapper แต่ละ form: กำหนดความสูงเฉพาะ form ที่ไม่ใช่ last ── */
+  .p-form-wrap {
+    width:200mm;
+    height:141mm;
+    overflow:hidden;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  /* form สุดท้ายในหน้าสุดท้าย ไม่บังคับความสูง */
+  .p-page:last-child .p-form-wrap:last-child {
+    height:auto;
+    overflow:visible;
+  }
+
+  /* ── กล่อง form ── */
+  .pf-box {
+    width:200mm;
+    height:141mm;
+    display:flex;
+    flex-direction:column;
+  }
+  .p-page:last-child .p-form-wrap:last-child .pf-box {
+    height:auto;
+  }
+
+  /* ── ตารางหลัก: 133mm ── */
+  .pf-table {
+    width:200mm;
+    height:133mm;
+    border-collapse:collapse;
+    table-layout:fixed;
+    flex:0 0 133mm;
+  }
+  .p-page:last-child .p-form-wrap:last-child .pf-table {
+    height:133mm; /* ยังคงรักษา layout ตาราง */
+  }
+
+  /* col widths */
+  .pf-table col.ca { width:13.61%; }
+  .pf-table col.cb { width:10.27%; }
+  .pf-table col.cc { width:11.88%; }
+  .pf-table col.cd { width: 7.30%; }
+  .pf-table col.ce { width: 5.32%; }
+  .pf-table col.cf { width: 9.16%; }
+  .pf-table col.cg { width:13.49%; }
+  .pf-table col.ch { width: 9.53%; }
+  .pf-table col.ci { width: 7.55%; }
+  .pf-table col.cj { width:11.88%; }
+
+  .pf-table td {
+    border:1px solid #000;
+    padding:.35mm .6mm;
+    vertical-align:middle;
+    font-size:8.8pt;
+    line-height:1.05;
+    overflow:hidden;
+  }
+  .pf-table .lbl { font-weight:bold; white-space:nowrap; }
+  .pf-table .v   { font-weight:normal; white-space:pre-wrap; word-break:break-word; }
+  .top    { vertical-align:top !important; }
+  .center { text-align:center; }
+
+  .pr-title        { height:11mm; }
+  .pr-title td     { text-align:center; font-size:15pt; font-weight:normal; }
+  .pr-info         { height:7mm; }
+  .pr-gap          { height:11mm; }
+  .pr-time         { height:5mm; }
+  .pr-time td      { height:5mm; padding:.1mm .5mm; font-size:8pt; line-height:1; vertical-align:middle; }
+  .pr-time .lbl    { text-align:center; font-weight:bold; }
+  .pr-time .v      { font-weight:normal; white-space:nowrap; }
+  .pr-problem-head { height:6mm; }
+  .pr-problem      { height:23mm; }
+  .pr-maint-head   { height:6mm; }
+  .pr-maint        { height:38mm; }
+  .pr-sign-space   { height:12mm; }
+  .pr-sign-label   { height:5mm; }
+
+  .pr-sign-space td,
+  .sig-name {
+    text-align:center !important;
+    vertical-align:middle !important;
+    font-size:8pt !important;
+    font-weight:normal;
+    padding:.2mm .5mm;
+  }
+  .pr-sign-label td {
+    text-align:center;
+    vertical-align:middle;
+    font-size:9pt;
+    padding:.2mm .5mm;
+  }
+
+  .pf-footer {
+    width:200mm;
+    height:8mm;
+    flex:0 0 8mm;
+    display:grid;
+    grid-template-columns:42mm 1fr 42mm;
+    align-items:center;
+    font-family:Arial, sans-serif;
+    font-size:7pt;
+    font-weight:bold;
+    color:#000;
+    padding:0 1mm;
+  }
+  .pf-footer .rev       { text-align:left; }
+  .pf-footer .form-code { text-align:right; white-space:nowrap; }
+}
+      .pf-footer .rev       { text-align:left; }
+      .pf-footer .form-code { text-align:right; white-space:nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="no-print">
+  <div class="brand">
+    <div style="background:#2563eb;border-radius:7px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+      </svg>
+    </div>
+    <h1>MOLD<span class="b">SYNC</span> <span class="m">PRO</span></h1>
+  </div>
+  <div class="nav-btns">
+    <button class="btn btn-outline"  onclick="goBack()">← กลับ</button>
+    <button class="btn btn-green"    onclick="openNew()">+ สร้างใหม่</button>
+    <button class="btn btn-violet"   onclick="openQRModal()">🔲 QR Label</button>
+    <button class="btn btn-dark"     onclick="printSelected()">🖨️ พิมพ์ที่เลือก</button>
+    <button class="btn btn-red"      onclick="doLogout()">🚪 ออก</button>
+  </div>
+</nav>
+
+<!-- SESSION BAR -->
+<div class="sbar no-print">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:.68rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;">ผู้ใช้:</span>
+    <span id="displayName" style="font-size:.88rem;font-weight:700;"></span>
+    <span id="displayRole" class="role-pill"></span>
+  </div>
+  <span style="font-size:.7rem;color:#94a3b8;font-weight:600;">K-F-M-009  |  Mold Repair Records</span>
+</div>
+
+<!-- MAIN -->
+<div class="wrapper no-print">
+
+  <div id="qr-scan-banner">
+    <span style="font-size:1.2rem;">📷</span>
+    <div>
+      <strong>เปิดจาก QR Code</strong> —
+      <span id="qr-scan-label"></span>
+      <button onclick="clearQRFilter()" style="margin-left:10px;font-size:.72rem;padding:2px 10px;border:1px solid #93c5fd;border-radius:12px;background:transparent;color:#1d4ed8;cursor:pointer;font-family:'Sarabun',sans-serif;">✕ ล้าง filter</button>
+    </div>
+  </div>
+
+  <div class="cbar">
+    <div class="sw">
+      <label>🔍 ค้นหา</label>
+      <input type="text" id="kw" placeholder="Part Name, Part No., Ticket ID…" oninput="doFilter()">
+    </div>
+    <div>
+      <label>เดือน</label>
+      <input type="month" id="fMonth" onchange="doFilter()" style="width:148px;">
+    </div>
+    <button class="cbtn cbtn-slate" onclick="clearF()">✕ ล้าง</button>
+    <span id="rcnt" style="margin-left:auto;font-size:.73rem;color:#94a3b8;font-weight:600;align-self:flex-end;padding-bottom:6px;"></span>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>📋 รายการ Mold Repair Records (K-F-M-009)</h2>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="selAll" class="cb" onchange="toggleAll(this)" title="เลือกทั้งหมด">
+        <label for="selAll" style="font-size:.73rem;color:#64748b;cursor:pointer;">เลือกทั้งหมด</label>
+      </div>
+    </div>
+    <div style="padding:7px 18px;background:#eff6ff;border-bottom:1px solid #dbeafe;font-size:.72rem;color:#1d4ed8;display:flex;align-items:center;gap:6px;">
+      <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      คลิกที่ <strong>ชื่องาน</strong> เพื่อดูประวัติการซ่อมทั้งหมดของชิ้นงานนั้น &nbsp;|&nbsp; คลิกแถวเพื่อแก้ไขรายการ
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="list">
+        <thead>
+          <tr>
+            <th style="width:34px;"></th>
+            <th>Ticket ID</th>
+            <th>Part Name</th>
+            <th>Part No.</th>
+            <th>Process / Step</th>
+            <th>Model</th>
+            <th style="text-align:center;">วันที่</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="7" class="empty">กำลังโหลด…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-ov no-print" id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3 id="mTitle">📝 สร้าง Mold Repair Record ใหม่</h3>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <form id="rForm" onsubmit="return false;">
+        <input type="hidden" id="f-rowId">
+        <input type="hidden" id="f-id">
+
+        <div class="sec"><div class="dot" style="background:#2563eb;"></div>ข้อมูลชิ้นงาน (PART INFORMATION)</div>
+        <div class="fg">
+          <div class="c2"><label>Part Name *</label><input id="f-partName" type="text" placeholder="ชื่อชิ้นงาน" oninput="this.value=this.value.toUpperCase()"></div>
+          <div><label>Part No.</label><input id="f-partNo" type="text" placeholder="Part Number"></div>
+          <div><label>Model</label><input id="f-model" type="text" oninput="this.value=this.value.toUpperCase()"></div>
+          <div><label>Process</label><input id="f-process" type="text" oninput="this.value=this.value.toUpperCase()"></div>
+          <div><label>Step</label><input id="f-step" type="text"></div>
+          <div><label>Date *</label><input id="f-date" type="text" placeholder="dd/mm/yyyy"></div>
+          <div><label>Customer</label><input id="f-customer" type="text" oninput="this.value=this.value.toUpperCase()"></div>
+          <div class="c2"><label>Reporter</label><input id="f-reporter" type="text" placeholder="ผู้แจ้ง"></div>
+        </div>
+
+        <div class="sec"><div class="dot" style="background:#dc2626;"></div>ลักษณะปัญหา (CHARACTER PROBLEM)</div>
+        <div class="fg">
+          <div class="c2"><label>Character Problem</label><textarea id="f-problem" rows="3" placeholder="อาการเสีย…"></textarea></div>
+        </div>
+
+        <div class="sec"><div class="dot" style="background:#d97706;"></div>รายการตรวจสอบ (MAINTENANCE CHECK)</div>
+        <table class="ck-table" style="margin-bottom:8px;">
+          <thead><tr><th style="width:28px;">No.</th><th>รายการ</th><th style="width:62px;text-align:center;">ผล</th><th style="width:110px;">หมายเหตุ</th></tr></thead>
+          <tbody id="ckBody"></tbody>
+        </table>
+        <button type="button" onclick="addCkRow()" style="font-size:.75rem;padding:4px 10px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#f8fafc;">+ เพิ่มรายการ</button>
+
+        <div class="sec" style="margin-top:14px;"><div class="dot" style="background:#16a34a;"></div>รายงานการซ่อม (REPAIR REPORT)</div>
+        <div class="fg">
+          <div><label>Repair Date</label><input id="f-repairDate" type="text" placeholder="dd/mm/yyyy"></div>
+          <div><label>Estimate Repair Date</label><input id="f-estimateRepairDate" type="text" placeholder="dd/mm/yyyy"></div>
+          <div><label>Start</label><input id="f-start" type="text" placeholder="HH:MM"></div>
+          <div><label>End</label><input id="f-end" type="text" placeholder="HH:MM"></div>
+          <div class="c2"><label>Repair Detail</label><textarea id="f-repairDetail" rows="3" placeholder="รายละเอียดการซ่อม…"></textarea></div>
+          <div><label>Operator</label><input id="f-operator" type="text"></div>
+          <div><label>Chief</label><input id="f-chief" type="text"></div>
+          <div><label>Manager</label><input id="f-manager" type="text"></div>
+          <div><label>QC Approve</label><input id="f-qcApprove" type="text"></div>
+        </div>
+
+        <div class="sec"><div class="dot" style="background:#7c3aed;"></div>ต้นทุนการซ่อม</div>
+        <div class="fg">
+          <div><label>ค่าอะไหล่ (฿)</label><input id="f-partsCost" type="number" min="0" step="0.01" oninput="updCost()"></div>
+          <div><label>ค่าแรง (฿)</label><input id="f-laborCost" type="number" min="0" step="0.01" oninput="updCost()"></div>
+          <div class="c2"><div class="cost-box" id="costBox">รวม: ฿0</div></div>
+        </div>
+
+        <div class="sec"><div class="dot" style="background:#dc2626;"></div>QC ตรวจไม่ผ่าน (ถ้ามี)</div>
+        <div class="fg">
+          <div><label>QC Reject By</label><input id="f-qcFail" type="text" placeholder="ชื่อ QC"></div>
+          <div><label>Reject Reason</label><input id="f-qcFailReason" type="text" placeholder="เหตุผล…"></div>
+        </div>
+      </form>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="mbtn mbtn-print" id="btnPrint" style="display:none;" onclick="printCurrent()">🖨️ พิมพ์</button>
+      <button class="mbtn mbtn-save"  onclick="saveRec()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div id="histModal" class="no-print">
+  <div class="hist-box">
+    <div class="hist-head">
+      <div class="hist-head-inner">
+        <div class="hist-head-title">
+          <h3 id="histTitle">ประวัติการซ่อม</h3>
+          <p id="histSub"></p>
+        </div>
+        <button class="mclose" onclick="closeHist()">✕</button>
+      </div>
+      <div class="hist-head-stats" id="histStats"></div>
+    </div>
+    <div class="hist-body" id="histBody">
+      <div class="hist-loading"><div class="spin"></div><div>กำลังโหลด…</div></div>
+    </div>
+    <div class="hist-foot">
+      <button class="mbtn mbtn-cancel" onclick="closeHist()">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR LABEL MODAL -->
+<div class="modal-ov no-print" id="qrModal">
+  <div class="mbox" style="max-width:520px;">
+    <div class="mhead">
+      <h3>🔲 สร้าง QR Label แม่พิมพ์</h3>
+      <button class="mclose" onclick="closeQRModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:.72rem;font-weight:700;color:#64748b;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">เลือกชิ้นงาน</label>
+        <select id="qr-select" onchange="genQR()" style="width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.88rem;background:#f8fafc;color:#1e293b;outline:none;">
+          <option value="">-- เลือก Part --</option>
+        </select>
+      </div>
+      <div class="qr-info-card" id="qr-info-card">
+        <div style="font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">📦 ข้อมูลแม่พิมพ์</div>
+        <div class="qr-info-grid" id="qr-info-grid"></div>
+      </div>
+      <div class="qr-label-preview" id="qr-preview">
+        <div style="font-size:.7rem;color:#94a3b8;font-weight:600;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">ตัวอย่าง Label</div>
+        <div class="qr-label-box" id="qr-label-render">
+          <p class="ql-brand">MOLDSYNC PRO · K-F-M-009</p>
+          <p class="ql-name" id="qr-part-name"></p>
+          <p class="ql-no"   id="qr-part-no"></p>
+          <div class="ql-meta" id="qr-meta-lines"></div>
+          <hr class="ql-divider">
+          <div id="qr-canvas-wrap"></div>
+          <p class="ql-scan">📷 สแกนเพื่อดูประวัติการซ่อม</p>
+          <p class="ql-url" id="qr-url-tiny"></p>
+        </div>
+        <div class="qr-data-section">
+          <div class="qr-data-label">📄 ข้อมูลที่บันทึกใน QR Code</div>
+          <div class="qr-data-box" id="qr-data-preview"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="mbtn mbtn-print" onclick="printQRLabel()">🖨️ พิมพ์ Label</button>
+          <button class="mbtn mbtn-cancel" onclick="copyQRUrl()" id="qr-copy-btn">📋 Copy URL</button>
+          <button class="mbtn" style="background:#7c3aed;color:#fff;" onclick="copyQRData()" id="qr-copy-data-btn">📋 Copy ข้อมูล QR</button>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="closeQRModal()">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div class="print-area" id="printArea"></div>
+<div id="toast"></div>
+
+<script>
+/* ────────── COL MAP ────────── */
+const COL = {
+  id:0,partName:1,partNo:2,customer:3,date:4,
+  process:5,step:6,problem:7,reporter:8,repairDetail:9,
+  start:10,end:11,operator:12,chief:13,manager:14,
+  repairDate:15,urgency:16,qcApprove:17,estimateRepairDate:18,model:19,
+  partsCost:20,laborCost:21,qcFail:22,qcFailReason:23,
+};
+const CK_DEFAULTS = ['ตรวจสอบขนาด / ตรวจสอบรอยแตก','ตรวจสอบผิวชิ้นงาน','ทดสอบการทำงาน','ทำความสะอาด','ตรวจสอบชิ้นส่วนที่เกี่ยวข้อง'];
+const STATUS_CLASS = {'เสร็จสิ้น':'sp-done','ซ่อมเสร็จ รอ Approve':'sp-wqc','กำลังซ่อม':'sp-wip','QC ไม่ผ่าน':'sp-qcf','รอดำเนินการ':'sp-pend'};
+
+let allRec = [], filtRec = [], curItem = null;
+let _qrAppUrl = '';
+
+/* ────────── INIT ────────── */
+window.onload = () => {
+  const role = sessionStorage.getItem('ms_role') || '';
+  const name = sessionStorage.getItem('ms_user') || sessionStorage.getItem('ms_username') || '';
+  document.getElementById('displayName').textContent = name || 'Unknown';
+  const RM = {
+    reporter:   { l:'👷 Production',    s:'background:#dbeafe;color:#1d4ed8;' },
+    technician: { l:'🔧 Maintenance',   s:'background:#dcfce7;color:#15803d;' },
+    qc:         { l:'🔍 QC/Supervisor', s:'background:#fef3c7;color:#b45309;' },
+    manager:    { l:'👨‍💼 Manager',       s:'background:#f3e8ff;color:#7c3aed;' },
+  };
+  const rd = RM[role] || { l:role, s:'background:#f1f5f9;color:#475569;' };
+  const rb = document.getElementById('displayRole');
+  rb.textContent = rd.l; rb.style.cssText = rd.s;
+  window._role = role;
+  initCkBody(CK_DEFAULTS.map(l => ({ l, r:'', n:'' })));
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(u => { _qrAppUrl = u; }).getAppUrl();
+  }
+
+  const urlP       = new URLSearchParams(window.location.search);
+  const qrPartNo   = (urlP.get('partNo')   || '').trim();
+  const qrPartName = (urlP.get('partName') || '').trim();
+  const qrModel    = (urlP.get('model')    || '').trim();
+  const qrProcess  = (urlP.get('process')  || '').trim();
+  const qrStep     = (urlP.get('step')     || '').trim();
+  const qrCustomer = (urlP.get('customer') || '').trim();
+
+  if (qrPartNo || qrPartName) {
+    loadWithCallback(() => {
+      const keyword = qrPartNo || qrPartName;
+      document.getElementById('kw').value = keyword;
+      doFilter();
+      const banner = document.getElementById('qr-scan-banner');
+      const label  = document.getElementById('qr-scan-label');
+      if (banner) {
+        const lines = [];
+        if (qrPartName) lines.push(`<b>Part Name:</b> ${qrPartName}`);
+        if (qrPartNo)   lines.push(`<b>Part No:</b> ${qrPartNo}`);
+        if (qrModel)    lines.push(`<b>Model:</b> ${qrModel}`);
+        if (qrProcess)  lines.push(`<b>Process:</b> ${qrProcess}`);
+        if (qrStep)     lines.push(`<b>Step:</b> ${qrStep}`);
+        if (qrCustomer) lines.push(`<b>Customer:</b> ${qrCustomer}`);
+        label.innerHTML = lines.join(' &nbsp;|&nbsp; ');
+        banner.classList.add('show');
+      }
+      setTimeout(() => {
+        if (filtRec.length > 0) {
+          openHist(new Event('click'), filtRec[0].partName, filtRec[0].partNo || '');
+        }
+      }, 400);
+    });
+  } else {
+    load();
+  }
+};
+
+function clearQRFilter() {
+  document.getElementById('qr-scan-banner').classList.remove('show');
+  clearF();
+}
+
+/* ────────── LOAD ────────── */
+function load() {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(d => { allRec = d || []; filtRec = [...allRec]; render(filtRec); })
+      .withFailureHandler(() => { allRec = []; render([]); })
+      .getRepairHistory();
+  } else { allRec = []; render([]); }
+}
+
+function loadWithCallback(cb) {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(d => { allRec = d || []; filtRec = [...allRec]; render(filtRec); cb(); })
+      .withFailureHandler(() => { allRec = []; render([]); cb(); })
+      .getRepairHistory();
+  } else { allRec = []; render([]); cb(); }
+}
+
+/* ────────── RENDER TABLE ────────── */
+function render(data) {
+  document.getElementById('rcnt').textContent = data.length + ' รายการ';
+  const tb = document.getElementById('tbody');
+  if (!data.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="empty">ยังไม่มีข้อมูล<br><small style="color:#94a3b8;">กด + สร้างใหม่</small></td></tr>';
+    return;
+  }
+  const f = document.createDocumentFragment();
+  data.forEach(item => {
+    const r = item.rawData || [];
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    const samePartCount = allRec.filter(x => x.partName === item.partName).length;
+    const partCell = document.createElement('td');
+    partCell.innerHTML =
+      `<span class="part-link" onclick="openHist(event,'${esc(item.partName)}','${esc(item.partNo||'')}')">
+         ${e(item.partName)}
+         <span class="hist-icon">🕐 ${samePartCount} ครั้ง</span>
+       </span>`;
+    tr.innerHTML =
+      `<td style="text-align:center;padding:7px;">
+         <input type="checkbox" class="cb row-cb" value="${e(item.id)}">
+       </td>
+       <td class="mono">${e(item.id)}</td>`;
+    tr.appendChild(partCell);
+    tr.insertAdjacentHTML('beforeend',
+      `<td style="color:#64748b;font-size:.78rem;">${e(item.partNo||'-')}</td>
+       <td style="font-size:.76rem;color:#475569;">${e(r[COL.process]||'')}${r[COL.step]?' / '+e(r[COL.step]):''}</td>
+       <td style="font-size:.76rem;">${e(r[COL.model]||'-')}</td>
+       <td style="text-align:center;font-size:.76rem;">${e(item.date||'-')}</td>`
+    );
+    tr.addEventListener('click', ev => {
+      if (ev.target.closest('.part-link')) return;
+      if (ev.target.type === 'checkbox') return;
+      openEdit(item);
+    });
+    f.appendChild(tr);
+  });
+  tb.innerHTML = ''; tb.appendChild(f);
+}
+
+/* ────────── HISTORY MODAL ────────── */
+function openHist(ev, partName, partNo) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  document.getElementById('histTitle').textContent = partName;
+  document.getElementById('histSub').textContent   = partNo ? 'Part No: ' + partNo : 'ประวัติการซ่อมทั้งหมด';
+  document.getElementById('histStats').innerHTML   = '';
+  document.getElementById('histBody').innerHTML    = '<div class="hist-loading"><div class="spin"></div><div>กำลังโหลดข้อมูล…</div></div>';
+  document.getElementById('histModal').classList.add('open');
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(rows => renderHist(rows, partName, partNo))
+      .withFailureHandler(err  => {
+        document.getElementById('histBody').innerHTML =
+          `<div style="color:#dc2626;padding:30px;text-align:center;">โหลดข้อมูลไม่สำเร็จ<br><small>${err.message||''}</small></div>`;
+      })
+      .getRepairsByPartName(partName, partNo);
+  } else {
+    const rows = allRec
+      .filter(x => x.partName === partName && (!partNo || x.partNo === partNo))
+      .map(x => ({
+        id:x.id,partName:x.partName,partNo:x.partNo,date:x.date,
+        problem:(x.rawData||[])[COL.problem]||'',
+        repairDetail:(x.rawData||[])[COL.repairDetail]||'',
+        operator:(x.rawData||[])[COL.operator]||'',
+        repairDate:(x.rawData||[])[COL.repairDate]||'',
+        urgency:x.urgency||'ปกติ',status:x.status||'รอดำเนินการ',
+      }));
+    renderHist(rows, partName, partNo);
+  }
+}
+function closeHist() { document.getElementById('histModal').classList.remove('open'); }
+
+function renderHist(rows, partName, partNo) {
+  const statsEl = document.getElementById('histStats');
+  const bodyEl  = document.getElementById('histBody');
+  if (!rows || !rows.length) {
+    statsEl.innerHTML = '';
+    bodyEl.innerHTML  = '<div style="text-align:center;padding:40px;color:#94a3b8;">ไม่พบประวัติการซ่อม</div>';
+    return;
+  }
+  const total   = rows.length;
+  const done    = rows.filter(r => r.status === 'เสร็จสิ้น').length;
+  const inprog  = rows.filter(r => r.status === 'กำลังซ่อม' || r.status === 'ซ่อมเสร็จ รอ Approve').length;
+  const pending = rows.filter(r => r.status === 'รอดำเนินการ').length;
+  const qcfail  = rows.filter(r => r.status === 'QC ไม่ผ่าน').length;
+  statsEl.innerHTML = `
+    <div class="hstat"><div class="n">${total}</div><div class="l">ทั้งหมด</div></div>
+    <div class="hstat"><div class="n" style="color:#4ade80;">${done}</div><div class="l">เสร็จสิ้น</div></div>
+    <div class="hstat"><div class="n" style="color:#60a5fa;">${inprog}</div><div class="l">กำลังซ่อม</div></div>
+    <div class="hstat"><div class="n" style="color:#fbbf24;">${pending}</div><div class="l">รอดำเนินการ</div></div>
+    ${qcfail ? `<div class="hstat"><div class="n" style="color:#f87171;">${qcfail}</div><div class="l">QC ไม่ผ่าน</div></div>` : ''}
+  `;
+  const items = rows.map(r => {
+    const sc  = STATUS_CLASS[r.status] || 'sp-pend';
+    const urg = r.urgency === 'ด่วน' ? '<span style="background:#fee2e2;color:#b91c1c;font-size:.62rem;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:6px;">🔴 ด่วน</span>' : '';
+    return `
+      <div class="hist-item">
+        <div class="hist-item-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="hist-item-id">${e(r.id)}</span>
+            <span class="status-pill ${sc}">${e(r.status)}</span>${urg}
+          </div>
+          <span class="hist-item-date">📅 ${e(r.date||'-')}</span>
+        </div>
+        <div class="hist-item-body">
+          ${r.problem ? `<div class="hist-row"><span class="hist-label">ปัญหา</span><span class="hist-val">${e(r.problem)}</span></div>` : ''}
+          ${r.repairDetail ? `<div class="hist-row"><span class="hist-label">รายละเอียด</span><span class="hist-val">${e(r.repairDetail)}</span></div>` : ''}
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;">
+            ${r.repairDate ? `<div class="hist-row" style="margin:0;"><span class="hist-label" style="min-width:60px;">ซ่อมวันที่</span><span class="hist-val">${e(r.repairDate)}</span></div>` : ''}
+            ${r.operator   ? `<div class="hist-row" style="margin:0;"><span class="hist-label" style="min-width:40px;">👤 ช่าง</span><span class="hist-val">${e(r.operator)}</span></div>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  bodyEl.innerHTML = `
+    <div style="font-size:.72rem;color:#94a3b8;margin-bottom:12px;font-weight:600;">แสดง ${total} รายการ — เรียงจากล่าสุด</div>
+    <div class="hist-timeline">${items}</div>`;
+}
+
+/* ────────── FILTER ────────── */
+function doFilter() {
+  const kw = (document.getElementById('kw').value || '').toLowerCase();
+  const fm = document.getElementById('fMonth').value;
+  filtRec = allRec.filter(item => {
+    const r = item.rawData || [];
+    if (kw) {
+      const h = [item.id, item.partName, item.partNo, r[COL.process], r[COL.model]].join(' ').toLowerCase();
+      if (!h.includes(kw)) return false;
+    }
+    if (fm) {
+      const d = String(item.date || r[COL.date] || '').trim();
+      let ym = '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(d)) { ym = d.slice(0,7); }
+      else if (d.includes('/')) { const p = d.split('/'); ym = `${p[2]}-${(p[1]||'').padStart(2,'0')}`; }
+      if (ym !== fm) return false;
+    }
+    return true;
+  });
+  render(filtRec);
+}
+function clearF() {
+  ['kw','fMonth'].forEach(id => document.getElementById(id).value = '');
+  filtRec = [...allRec]; render(filtRec);
+}
+function toggleAll(s) { document.querySelectorAll('.row-cb').forEach(cb => cb.checked = s.checked); }
+
+/* ────────── EDIT MODAL ────────── */
+function openNew() {
+  curItem = null;
+  document.getElementById('mTitle').textContent = '📝 สร้าง Mold Repair Record ใหม่';
+  document.getElementById('btnPrint').style.display = 'none';
+  resetForm(); initCkBody(CK_DEFAULTS.map(l => ({l,r:'',n:''})));
+  document.getElementById('modal').classList.add('open');
+  applyRole();
+}
+function openEdit(item) {
+  curItem = item;
+  document.getElementById('mTitle').textContent = `✏️ แก้ไข: ${item.id}`;
+  document.getElementById('btnPrint').style.display = 'inline-block';
+  fillForm(item); initCkBody(CK_DEFAULTS.map(l => ({l,r:'',n:''})));
+  document.getElementById('modal').classList.add('open');
+  applyRole();
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); curItem = null; }
+
+function applyRole() {
+  const role = window._role;
+  if (!role || role === 'manager') return;
+  const PERM = {
+    reporter:   ['f-partName','f-partNo','f-model','f-process','f-step','f-date','f-customer','f-reporter','f-problem'],
+    technician: ['f-repairDate','f-estimateRepairDate','f-start','f-end','f-repairDetail','f-operator','f-chief','f-partsCost','f-laborCost'],
+    qc:         ['f-qcApprove','f-qcFail','f-qcFailReason','f-manager'],
+  };
+  const allowed = PERM[role] || [];
+  ['f-partName','f-partNo','f-model','f-process','f-step','f-date','f-customer','f-reporter','f-problem',
+   'f-repairDate','f-estimateRepairDate','f-start','f-end','f-repairDetail','f-operator','f-chief','f-manager',
+   'f-qcApprove','f-partsCost','f-laborCost','f-qcFail','f-qcFailReason'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    const ok = allowed.includes(id);
+    if (el.tagName === 'SELECT') el.disabled = !ok; else el.readOnly = !ok;
+    el.style.opacity = ok ? '1' : '.55';
+  });
+}
+
+function fillForm(item) {
+  const r = item.rawData || [];
+  const sv = (id,v) => { const el = document.getElementById(id); if (el) el.value = v||''; };
+  sv('f-rowId',item.rowId); sv('f-id',item.id);
+  sv('f-partName',r[COL.partName]); sv('f-partNo',r[COL.partNo]); sv('f-model',r[COL.model]);
+  sv('f-process',r[COL.process]); sv('f-step',r[COL.step]);
+  sv('f-date',r[COL.date]); sv('f-customer',r[COL.customer]);
+  sv('f-reporter',r[COL.reporter]); sv('f-problem',r[COL.problem]);
+  sv('f-repairDate',r[COL.repairDate]); sv('f-estimateRepairDate',r[COL.estimateRepairDate]);
+  sv('f-start',toTime(r[COL.start])); sv('f-end',toTime(r[COL.end]));
+  sv('f-repairDetail',r[COL.repairDetail]);
+  sv('f-operator',r[COL.operator]); sv('f-chief',r[COL.chief]); sv('f-manager',r[COL.manager]);
+  sv('f-qcApprove',r[COL.qcApprove]); sv('f-partsCost',r[COL.partsCost]||''); sv('f-laborCost',r[COL.laborCost]||'');
+  sv('f-qcFail',r[COL.qcFail]||''); sv('f-qcFailReason',r[COL.qcFailReason]||'');
+  updCost();
+}
+function resetForm() {
+  ['f-rowId','f-id','f-partName','f-partNo','f-model','f-process','f-step','f-date','f-customer',
+   'f-reporter','f-problem','f-repairDate','f-estimateRepairDate','f-start','f-end','f-repairDetail',
+   'f-operator','f-chief','f-manager','f-qcApprove','f-partsCost','f-laborCost','f-qcFail','f-qcFailReason']
+  .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  updCost();
+}
+function updCost() {
+  const p = parseFloat(document.getElementById('f-partsCost')?.value||'0')||0;
+  const l = parseFloat(document.getElementById('f-laborCost')?.value||'0')||0;
+  document.getElementById('costBox').textContent =
+    `รวม: ฿${(p+l).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2})}  (อะไหล่ ฿${p.toLocaleString()} + แรง ฿${l.toLocaleString()})`;
+}
+
+/* ────────── CHECK TABLE ────────── */
+function initCkBody(items) { const tb = document.getElementById('ckBody'); tb.innerHTML = ''; items.forEach((it,i) => renderCkRow(tb,i+1,it)); }
+function addCkRow()  { const tb = document.getElementById('ckBody'); renderCkRow(tb, tb.querySelectorAll('tr').length+1, {l:'',r:'',n:''}); }
+function renderCkRow(tb, num, it) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td style="text-align:center;color:#64748b;font-weight:700;">${num}</td>
+     <td><input type="text" class="ck-lbl-in" value="${e(it.l||'')}" placeholder="รายการ…"></td>
+     <td style="text-align:center;"><select class="ck-res-in"><option value="" ${!it.r?'selected':''}>-</option><option value="OK" ${it.r==='OK'?'selected':''}>OK</option><option value="NG" ${it.r==='NG'?'selected':''}>NG</option></select></td>
+     <td><input type="text" class="ck-note-in" value="${e(it.n||'')}" placeholder="หมายเหตุ…"></td>`;
+  tb.appendChild(tr);
+}
+
+/* ────────── SAVE ────────── */
+function saveRec() {
+  const pn = document.getElementById('f-partName').value.trim();
+  const dt = document.getElementById('f-date').value.trim();
+  if (!pn) { toast('⚠️ กรุณากรอก Part Name'); return; }
+  if (!dt) { toast('⚠️ กรุณากรอก Date'); return; }
+  const data = {
+    rowId:document.getElementById('f-rowId').value,
+    id:document.getElementById('f-id').value,
+    partName:pn, partNo:v('f-partNo'), model:v('f-model'),
+    process:v('f-process'), step:v('f-step'),
+    date:toISO(dt), customer:v('f-customer'), urgency:'',
+    reporter:v('f-reporter'), problem:v('f-problem'),
+    repairDate:toISO(v('f-repairDate')),
+    estimateRepairDate:toISO(v('f-estimateRepairDate')),
+    start:v('f-start'), end:v('f-end'),
+    repairDetail:v('f-repairDetail'),
+    operator:v('f-operator'), chief:v('f-chief'), manager:v('f-manager'),
+    qcApprove:v('f-qcApprove'),
+    partsCost:v('f-partsCost')||'0', laborCost:v('f-laborCost')||'0',
+    qcFail:v('f-qcFail'), qcFailReason:v('f-qcFailReason'),
+    sessionUsername:sessionStorage.getItem('ms_username')||'',
+    sessionName:sessionStorage.getItem('ms_user')||'',
+  };
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    toast('⏳ กำลังบันทึก…');
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.success) { toast('✅ บันทึกสำเร็จ'+(res.id?' — '+res.id:'')); closeModal(); load(); }
+        else toast('❌ '+(res?.message||'ไม่สามารถบันทึก'));
+      })
+      .withFailureHandler(err => toast('❌ '+err.message))
+      .saveReport(data);
+  } else { toast('✅ Demo — บันทึกสำเร็จ'); closeModal(); }
+}
+
+/* ────────── QR MODAL ────────── */
+function openQRModal() {
+  const seen = new Map();
+  allRec.forEach(r => {
+    const key = r.partName + '|||' + (r.partNo||'');
+    if (!seen.has(key)) seen.set(key, r);
+  });
+  const sel = document.getElementById('qr-select');
+  sel.innerHTML = '<option value="">-- เลือก Part --</option>' +
+    [...seen.values()].map(r => {
+      const count = allRec.filter(x => x.partName === r.partName).length;
+      return `<option value="${e(r.partName)}|||${e(r.partNo||'')}">${e(r.partName)}${r.partNo ? ' — ' + e(r.partNo) : ''} (${count} ครั้ง)</option>`;
+    }).join('');
+  document.getElementById('qr-info-card').classList.remove('show');
+  document.getElementById('qr-preview').classList.remove('show');
+  document.getElementById('qrModal').classList.add('open');
+}
+function closeQRModal() { document.getElementById('qrModal').classList.remove('open'); }
+
+function genQR() {
+  const val = document.getElementById('qr-select').value;
+  if (!val) {
+    document.getElementById('qr-info-card').classList.remove('show');
+    document.getElementById('qr-preview').classList.remove('show');
+    return;
+  }
+  const [partName, partNo] = val.split('|||');
+  const records = allRec.filter(x => x.partName === partName && (!partNo || (x.partNo||'') === partNo));
+  const latest  = records[0] || {};
+  const r       = latest.rawData || [];
+  const info = {
+    partName, partNo: partNo || '',
+    model    : r[COL.model]    || '',
+    process  : r[COL.process]  || '',
+    step     : r[COL.step]     || '',
+    customer : r[COL.customer] || '',
+    repairCount: records.length,
+  };
+  const grid = document.getElementById('qr-info-grid');
+  const rows = [
+    ['Part Name', info.partName,    'qi-full'],
+    ['Part No.', info.partNo || '-', ''],
+    ['Model',    info.model  || '-', ''],
+    ['Process',  info.process|| '-', ''],
+    ['Step',     info.step   || '-', ''],
+    ['Customer', info.customer||'-', ''],
+    ['จำนวนซ่อม', info.repairCount + ' ครั้ง', ''],
+  ];
+  grid.innerHTML = rows.map(([l,v,cls]) => `
+    <div class="${cls}">
+      <div class="qi-label">${l}</div>
+      <div class="qi-val">${e(String(v))}</div>
+    </div>`).join('');
+  document.getElementById('qr-info-card').classList.add('show');
+
+  const base = _qrAppUrl || window.location.href.split('?')[0];
+  const sep  = base.includes('?') ? '&' : '?';
+  const params = new URLSearchParams();
+  params.set('page',     'mold');
+  if (partNo)         params.set('partNo',    partNo);
+  params.set('partName', partName);
+  if (info.model)     params.set('model',     info.model);
+  if (info.process)   params.set('process',   info.process);
+  if (info.step)      params.set('step',      info.step);
+  if (info.customer)  params.set('customer',  info.customer);
+  const url    = base + sep + params.toString();
+  const qrText = url;
+
+  document.getElementById('qr-part-name').textContent = partName;
+  document.getElementById('qr-part-no').textContent   = partNo ? 'Part No: ' + partNo : '';
+  document.getElementById('qr-url-tiny').textContent  = url;
+
+  const metaLines = [];
+  if (info.model)    metaLines.push(`<b>Model :</b> ${e(info.model)}`);
+  if (info.process)  metaLines.push(`<b>Process :</b> ${e(info.process)}`);
+  if (info.step)     metaLines.push(`<b>Step :</b> ${e(info.step)}`);
+  if (info.customer) metaLines.push(`<b>Customer :</b> ${e(info.customer)}`);
+  metaLines.push(`<b>ซ่อมแล้ว :</b> ${info.repairCount} ครั้ง`);
+  document.getElementById('qr-meta-lines').innerHTML = metaLines.join('<br>');
+
+  const preview = document.getElementById('qr-data-preview');
+  const paramLines = [...params.entries()].map(([k,v]) =>
+    `<span style="color:#a78bfa;">${e(k)}</span><span style="color:#64748b;"> = </span><span style="color:#e2e8f0;">${e(v)}</span>`
+  ).join('\n');
+  preview.innerHTML =
+    `<span class="hl">${e(base + sep)}</span>\n${paramLines}\n` +
+    `<span style="color:#475569;font-size:.68rem;margin-top:4px;display:block;">↑ ข้อมูลทั้งหมดฝังใน URL — สแกนแล้วเปิด browser เห็นข้อมูลครบ</span>`;
+
+  const wrap = document.getElementById('qr-canvas-wrap');
+  wrap.innerHTML = '';
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(wrap, { text:qrText, width:150, height:150, correctLevel:QRCode.CorrectLevel.M });
+  } else {
+    wrap.textContent = 'QR library ไม่โหลด';
+  }
+  document.getElementById('qr-preview').classList.add('show');
+  window._currentQRText = qrText;
+  window._currentQRUrl  = url;
+}
+
+function copyQRUrl() {
+  const url = window._currentQRUrl || '';
+  if (!url) return;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('qr-copy-btn');
+    const old = btn.textContent; btn.textContent = '✓ คัดลอกแล้ว!';
+    setTimeout(() => btn.textContent = old, 1500);
+  });
+}
+function copyQRData() {
+  const data = window._currentQRText || '';
+  if (!data) return;
+  navigator.clipboard.writeText(data).then(() => {
+    const btn = document.getElementById('qr-copy-data-btn');
+    const old = btn.textContent; btn.textContent = '✓ คัดลอกแล้ว!';
+    setTimeout(() => btn.textContent = old, 1500);
+  });
+}
+function printQRLabel() {
+  const name     = document.getElementById('qr-part-name').textContent;
+  const no       = document.getElementById('qr-part-no').textContent;
+  const url      = window._currentQRUrl  || '';
+  const metaHTML = document.getElementById('qr-meta-lines').innerHTML;
+  const wrap     = document.getElementById('qr-canvas-wrap');
+  const img      = wrap.querySelector('img') || wrap.querySelector('canvas');
+  let qrSrc = '';
+  if (img) {
+    if (img.tagName === 'IMG') { qrSrc = img.src; }
+    else { const c = document.createElement('canvas'); c.width=150; c.height=150; c.getContext('2d').drawImage(img,0,0); qrSrc = c.toDataURL(); }
+  }
+  const win = window.open('','_blank','width=440,height:600');
+  win.document.write(`<!DOCTYPE html><html><head><title>QR Label — ${name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Sarabun',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff;padding:20px;}
+    .lb{border:2.5px solid #0f172a;border-radius:10px;padding:14px 18px;text-align:center;width:280px;background:#fff;}
+    .brand{font-size:7.5px;font-weight:800;color:#2563eb;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+    h2{font-size:14px;font-weight:800;margin:0 0 2px;line-height:1.2;letter-spacing:.02em;}
+    .no{font-size:10px;color:#475569;margin-bottom:7px;font-weight:600;}
+    .divider{border:none;border-top:1px solid #e2e8f0;margin:7px 0;}
+    .meta{font-size:8.5px;color:#475569;line-height:1.8;text-align:left;margin-bottom:6px;}
+    .meta b{color:#0f172a;}
+    img{margin:6px auto 4px;display:block;border-radius:5px;}
+    .scan{font-size:9px;color:#64748b;margin-top:4px;}
+    .url{font-size:7px;color:#bbb;word-break:break-all;margin-top:4px;line-height:1.4;}
+    .form-id{font-size:7.5px;color:#94a3b8;margin-top:6px;font-weight:700;letter-spacing:.06em;}
+    @media print{body{padding:0}@page{margin:5mm}}
+  </style></head><body>
+  <div class="lb">
+    <p class="brand">MOLDSYNC PRO</p>
+    <h2>${e(name)}</h2>
+    <p class="no">${e(no)}</p>
+    <div class="meta">${metaHTML}</div>
+    <hr class="divider">
+    ${qrSrc ? `<img src="${qrSrc}" width="150" height="150" alt="QR">` : '<p style="color:#dc2626;font-size:9px;">QR ไม่โหลด</p>'}
+    <p class="scan">📷 สแกนเพื่อดูประวัติการซ่อม</p>
+    <p class="url">${e(url)}</p>
+    <p class="form-id">K-F-M-009 · MOLDSYNC PRO</p>
+  </div>
+  <script>window.onload=()=>{window.print();window.close();}<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+/* ────────── PRINT (K-F-M-009) ────────── */
+function buildForm(item) {
+  const r = item ? (item.rawData || []) : [];
+  const rd = idx => e(String(r[idx]||''));
+  const tm = s  => e(toTime(String(s||'')));
+  return `
+<div class="pf-box">
+  <table class="pf-table" cellspacing="0" cellpadding="0">
+    <colgroup><col class="ca"><col class="cb"><col class="cc"><col class="cd"><col class="ce"><col class="cf"><col class="cg"><col class="ch"><col class="ci"><col class="cj"></colgroup>
+    <tr class="pr-title"><td colspan="10">MOLD REPAIR RECORDS</td></tr>
+    <tr class="pr-info"><td class="lbl">Part name</td><td colspan="4" class="v">${rd(COL.partName)}</td><td class="lbl">Part No.</td><td colspan="4" class="v">${rd(COL.partNo)}</td></tr>
+    <tr class="pr-info"><td class="lbl">Process</td><td colspan="4" class="v">${rd(COL.process)}</td><td class="lbl">Step</td><td class="v">${rd(COL.step)}</td><td class="lbl" style="text-align:center;">Model</td><td colspan="2" class="v">${rd(COL.model)}</td></tr>
+    <tr class="pr-gap"><td colspan="10"></td></tr>
+    <tr class="pr-time"><td class="lbl center">Date</td><td colspan="3" class="v">${rd(COL.date)}</td><td class="lbl center">Start</td><td colspan="2" class="v">${tm(r[COL.start])}</td><td class="lbl center">End</td><td colspan="2" class="v">${tm(r[COL.end])}</td></tr>
+    <tr class="pr-problem-head"><td colspan="10" class="lbl">Character Problem</td></tr>
+    <tr class="pr-problem"><td colspan="10" class="v top">${rd(COL.problem)}</td></tr>
+    <tr class="pr-maint-head"><td colspan="10" class="lbl">Maintenance Check</td></tr>
+    <tr class="pr-maint"><td colspan="10" class="v top">${rd(COL.repairDetail)}</td></tr>
+    <tr class="pr-sign-space"><td colspan="3" class="sig-name">${rd(COL.operator)}</td><td colspan="4" class="sig-name">${rd(COL.chief)}</td><td colspan="3" class="sig-name">${rd(COL.manager)}</td></tr>
+    <tr class="pr-sign-label"><td colspan="3">OPERATER</td><td colspan="4">CHIEF</td><td colspan="3">MANAGER</td></tr>
+  </table>
+  <div class="pf-footer"><span class="rev">Rev.No.02</span><span></span><span class="form-code">K-F-M-009</span></div>
+</div>`;
+}
+function doPrint(items) {
+  if (!items.length) { toast('⚠️ กรุณาเลือกรายการ'); return; }
+  const area = document.getElementById('printArea'); area.innerHTML = '';
+  for (let i = 0; i < items.length; i += 2) {
+    const pg = document.createElement('div'); pg.className = 'p-page';
+    const w1 = document.createElement('div'); w1.className = 'p-form-wrap'; w1.innerHTML = buildForm(items[i]); pg.appendChild(w1);
+    if (items[i+1]) {
+      const w2 = document.createElement('div'); w2.className = 'p-form-wrap'; w2.innerHTML = buildForm(items[i+1]); pg.appendChild(w2);
+    }
+    area.appendChild(pg);
+  }
+  setTimeout(() => window.print(), 300);
+}
+function printSelected() {
+  const ids = Array.from(document.querySelectorAll('.row-cb:checked')).map(cb => cb.value);
+  if (!ids.length) { toast('⚠️ กรุณาเลือกรายการ'); return; }
+  doPrint(allRec.filter(r => ids.includes(r.id)));
+}
+function printCurrent() { if (curItem) doPrint([curItem]); }
+
+/* ────────── NAV ────────── */
+function goBack() {
+  if (typeof google !== 'undefined' && google.script && google.script.run)
+    google.script.run.withSuccessHandler(u => window.top.location.href = u + '?page=main').getAppUrl();
+  else history.back();
+}
+function doLogout() {
+  if (!confirm('ต้องการออกจากระบบ?')) return;
+  sessionStorage.clear();
+  if (typeof google !== 'undefined' && google.script && google.script.run)
+    google.script.run.withSuccessHandler(u => window.top.location.href = u + '?page=login').getAppUrl();
+}
+
+/* ────────── UTILS ────────── */
+function e(s)   { if (!s && s !== 0) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function esc(s) { return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function v(id)  { return (document.getElementById(id)?.value||'').trim(); }
+function toISO(s) {
+  if (!s) return '';
+  if (s.includes('/')) { const p = s.split('/'); if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`; }
+  return s;
+}
+function toTime(raw) {
+  if (!raw) return '';
+  const s = String(raw);
+  if (!isNaN(parseFloat(s)) && !s.includes(':')) { const t = Math.round(parseFloat(s)*1440); return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`; }
+  const m = s.match(/(\d{1,2})[:.](\d{2})/); if (m) return `${m[1].padStart(2,'0')}:${m[2]}`;
+  return s;
+}
+let _toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

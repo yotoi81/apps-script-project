@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f172a;
+      --card:     #1e293b;
+      --border:   #334155;
+      --accent:   #3b82f6;
+      --accent2:  #60a5fa;
+      --text:     #f1f5f9;
+      --muted:    #94a3b8;
+      --danger:   #ef4444;
+      --success:  #22c55e;
+      --mono:     'IBM Plex Mono', monospace;
+      --sans:     'Sarabun', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 0 32px rgba(59,130,246,0.3);
+    }
+    .logo-icon svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .logo-title {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--text);
+    }
+    .logo-title span { color: var(--accent2); }
+    .logo-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .input-wrap { position: relative; }
+    .input-wrap .icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px; /* >= 16px เพื่อป้องกัน iOS zoom */
+      padding: 12px 14px 12px 42px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+    .input-wrap input:focus,
+    .input-wrap select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    .input-wrap input::placeholder { color: #475569; }
+
+    .pw-toggle {
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 16px; padding: 4px;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .pw-toggle:hover { color: var(--text); }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .role-btn {
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .role-btn .role-icon { font-size: 18px; }
+    .role-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent2);
+      background: rgba(59,130,246,0.05);
+    }
+    .role-btn.active {
+      border-color: var(--accent);
+      color: var(--accent2);
+      background: rgba(59,130,246,0.1);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .error-msg {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #fca5a5;
+      margin-bottom: 18px;
+      display: none;
+      animation: shake 0.3s ease;
+    }
+    .error-msg.show { display: block; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-6px); }
+      75%      { transform: translateX(6px); }
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-login:hover:not(:disabled) {
+      background: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(59,130,246,0.35);
+    }
+    .btn-login:active { transform: none; }
+    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0 20px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .divider span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .quick-logins {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .quick-logins::-webkit-scrollbar { height: 3px; }
+    .quick-logins::-webkit-scrollbar-track { background: transparent; }
+    .quick-logins::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    .quick-chip { white-space: nowrap; flex-shrink: 0; }
+    .quick-chip {
+      padding: 6px 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+    }
+    .quick-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent2);
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #334155;
+      letter-spacing: 1px;
+    }
+
+    .role-btn.active.role-operator  { border-color: #3b82f6; color: #93c5fd; background: rgba(59,130,246,0.1);  box-shadow: 0 0 0 1px #3b82f6; }
+    .role-btn.active.role-technician{ border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.1);  box-shadow: 0 0 0 1px #10b981; }
+    .role-btn.active.role-qc        { border-color: #f59e0b; color: #fcd34d; background: rgba(245,158,11,0.1);  box-shadow: 0 0 0 1px #f59e0b; }
+    .role-btn.active.role-manager   { border-color: #a855f7; color: #d8b4fe; background: rgba(168,85,247,0.1);  box-shadow: 0 0 0 1px #a855f7; }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+      .role-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 360px) {
+      .card { padding: 20px 16px; }
+      .logo-title { font-size: 18px; }
+      .role-btn { padding: 8px 4px; font-size: 11px; }
+      .role-btn .role-icon { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrap">
+
+  <div class="logo-area">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+      </svg>
+    </div>
+    <div class="logo-title">MOLD<span>SYNC</span> <span style="color:#475569;font-weight:300">PRO</span></div>
+    <div class="logo-sub">Mold Maintenance Control System</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">เข้าสู่ระบบ</div>
+    <div class="card-sub">เลือก Role และกรอกข้อมูลเพื่อเข้าใช้งาน</div>
+
+    <div class="role-grid" id="roleGrid">
+      <button class="role-btn role-operator"   data-role="reporter"   onclick="selectRole(this)">
+        <span class="role-icon">👷</span><span>Production</span>
+      </button>
+      <button class="role-btn role-technician" data-role="technician" onclick="selectRole(this)">
+        <span class="role-icon">🔧</span><span>Maintenance</span>
+      </button>
+      <button class="role-btn role-qc"         data-role="qc"         onclick="selectRole(this)">
+        <span class="role-icon">🔍</span><span>QC / Supervisor</span>
+      </button>
+      <button class="role-btn role-manager"    data-role="manager"    onclick="selectRole(this)">
+        <span class="role-icon">👨‍💼</span><span>Manager</span>
+      </button>
+    </div>
+
+    <div class="error-msg" id="errorMsg">❌ <span id="errorText">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span></div>
+
+    <div class="field">
+      <label>ชื่อผู้ใช้</label>
+      <div class="input-wrap">
+        <span class="icon">👤</span>
+        <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้"
+               autocomplete="username"
+               onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>รหัสผ่าน</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="password" placeholder="กรอกรหัสผ่าน"
+               autocomplete="current-password"
+               onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="pw-toggle" onclick="togglePw()" id="pwToggle" type="button">👁</button>
+      </div>
+    </div>
+
+    <button class="btn-login" id="btnLogin" onclick="doLogin()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btnText">🔑 เข้าสู่ระบบ</span>
+    </button>
+
+    <div class="divider"><span>QUICK LOGIN </span></div>
+    <div class="quick-logins">
+      <button class="quick-chip" onclick="quickLogin('wicha','Press1','reporter')">👷 wicha</button>
+      <button class="quick-chip" onclick="quickLogin('somrit','Press2','reporter')">👷 somrit</button>
+      <button class="quick-chip" onclick="quickLogin('maintenance','Maintenance','technician')">🔧 Maintenance</button>
+      <button class="quick-chip" onclick="quickLogin('qc','Qc1234','qc')">🔍 qc</button>
+    </div>
+  </div>
+
+  <div class="login-footer">KANAECH (THAILAND) CO.,LTD · v4.1 · 2026</div>
+</div>
+
+<script>
+/* ================================================================
+   saveSession — บันทึกข้อมูล session ลง sessionStorage
+   ----------------------------------------------------------------
+   [FIX] เพิ่ม ms_token — จำเป็นสำหรับ saveReport ใน Index.html
+         ถ้าไม่บันทึก token → Index.html จะ redirect กลับ login ทันที
+================================================================ */
+function saveSession(res) {
+  sessionStorage.setItem('ms_token',    res.sessionToken || ''); // [FIX] เพิ่มบรรทัดนี้
+  sessionStorage.setItem('ms_user',     res.name         || '');
+  sessionStorage.setItem('ms_role',     res.role         || '');
+  sessionStorage.setItem('ms_username', res.username     || '');
+}
+
+/* ================================================================
+   DEMO USERS — fallback เมื่อ Google Script ไม่พร้อม
+   หมายเหตุ: ใน production ข้อมูลนี้อยู่ใน Google Sheets
+             backend จะตรวจสอบและส่ง sessionToken จริงกลับมา
+================================================================ */
+const DEMO_USERS = [
+  { username: 'wicha',       password: 'Press1',      role: 'reporter',   name: 'Wicha',       display: '👷 Production'   },
+  { username: 'somrit',      password: 'Press2',      role: 'reporter',   name: 'Somrit',      display: '👷 Production'   },
+  { username: 'maintenance', password: 'Maintenance', role: 'technician', name: 'Maintenance', display: '🔧 Maintenance'  },
+  { username: 'jarungphun',  password: 'Press1',      role: 'technician', name: 'Jarungphun',  display: '🔧 Maintenance'  },
+  { username: 'theerapong',  password: 'Press1',      role: 'technician', name: 'Theerapong',  display: '🔧 Maintenance'  },
+  { username: 'qc',          password: 'Qc1234',      role: 'qc',         name: 'QC',          display: '🔍 QC/Supervisor' },
+  { username: 'theeraphan',  password: '1234',        role: 'manager',    name: 'Theeraphan',  display: '👨‍💼 Manager'      },
+];
+
+let selectedRole = '';
+
+function selectRole(btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedRole = btn.dataset.role;
+}
+
+function togglePw() {
+  const pw  = document.getElementById('password');
+  const btn = document.getElementById('pwToggle');
+  if (pw.type === 'password') { pw.type = 'text';     btn.textContent = '🙈'; }
+  else                        { pw.type = 'password'; btn.textContent = '👁';  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  document.getElementById('errorText').textContent = msg;
+  el.classList.add('show');
+}
+function hideError() {
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function setLoading(on) {
+  const btn     = document.getElementById('btnLogin');
+  const spinner = document.getElementById('spinner');
+  const text    = document.getElementById('btnText');
+  btn.disabled          = on;
+  spinner.style.display = on ? 'block' : 'none';
+  text.textContent      = on ? 'กำลังเข้าสู่ระบบ...' : '🔑 เข้าสู่ระบบ';
+}
+
+function quickLogin(u, p, r) {
+  document.getElementById('username').value = u;
+  document.getElementById('password').value = p;
+  const btn = document.querySelector(`.role-btn[data-role="${r}"]`);
+  if (btn) selectRole(btn);
+  setTimeout(doLogin, 150);
+}
+
+/* ================================================================
+   doLogin — ส่ง credentials ไป backend
+================================================================ */
+function doLogin() {
+  hideError();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!username)     { showError('กรุณากรอกชื่อผู้ใช้');              document.getElementById('username').focus(); return; }
+  if (!password)     { showError('กรุณากรอกรหัสผ่าน');               document.getElementById('password').focus(); return; }
+  if (!selectedRole) { showError('กรุณาเลือก Role ก่อนเข้าสู่ระบบ'); return; }
+
+  setLoading(true);
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    // ══ BACKEND PATH ══
+    google.script.run
+      .withSuccessHandler(res => {
+        setLoading(false);
+        if (res && res.success) {
+          // [FIX] บันทึก sessionToken ผ่าน saveSession() ซึ่งรวม ms_token ด้วย
+          saveSession(res);
+          window.top.location.href = res.mainUrl;
+        } else {
+          showError(res.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+        }
+      })
+      .withFailureHandler(err => {
+        setLoading(false);
+        console.warn('Backend login failed, using demo fallback:', err);
+        handleDemoLogin(username, password, selectedRole);
+      })
+      .loginUser({ username, password, role: selectedRole });
+  } else {
+    // ══ DEMO / OFFLINE PATH ══
+    setTimeout(() => {
+      setLoading(false);
+      handleDemoLogin(username, password, selectedRole);
+    }, 600);
+  }
+}
+
+/* ================================================================
+   handleDemoLogin — fallback เมื่อ backend ไม่พร้อม
+   ----------------------------------------------------------------
+   [FIX] บันทึก sessionToken ผ่าน saveSession() เหมือนกัน
+         demo mode ไม่มี HMAC จริง แต่ต้องมี token ใน sessionStorage
+         เพื่อให้ Index.html ผ่าน requireSession() ได้
+         → ใช้ placeholder token "DEMO_<timestamp>" แทน
+================================================================ */
+function handleDemoLogin(username, password, role) {
+  const user = DEMO_USERS.find(u =>
+    u.username.toLowerCase() === username.toLowerCase() &&
+    u.password === password &&
+    u.role     === role
+  );
+
+  if (user) {
+    // [FIX] สร้าง demo token (ไม่มี HMAC แต่ป้องกัน redirect loop ใน Index.html)
+    //       backend ยังรับ sessionUsername เป็น fallback อยู่ (legacy path ใน saveReport)
+    const demoToken = 'DEMO_' + Date.now() + '_' + user.username;
+
+    // [FIX] ใช้ saveSession เพื่อให้แน่ใจว่าบันทึก ms_token เสมอ
+    saveSession({
+      sessionToken: demoToken,
+      name:         user.name,
+      role:         user.role,
+      username:     user.username,
+    });
+
+    Swal.fire({
+      icon:              'success',
+      title:             'ยินดีต้อนรับ',
+      html:              `<b>${user.name}</b><br><span style="color:#94a3b8;font-size:13px">${user.display}</span>`,
+      timer:             1200,
+      showConfirmButton: false,
+      background:        '#1e293b',
+      color:             '#f1f5f9',
+    }).then(() => {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(url => { window.top.location.href = url + '?page=main'; })
+          .withFailureHandler(() => { window.location.href = '?page=main'; })
+          .getAppUrl();
+      } else {
+        Swal.fire({
+          title:              'Demo Mode',
+          html:               `เข้าสู่ระบบสำเร็จ!<br><small style="color:#94a3b8">ในระบบจริง (Google Apps Script) จะ redirect ไปหน้าหลักอัตโนมัติ</small>`,
+          icon:               'info',
+          background:         '#1e293b',
+          color:              '#f1f5f9',
+          confirmButtonColor: '#3b82f6',
+        });
+      }
+    });
+
+  } else {
+    // username+password ถูก แต่ role ไม่ตรง
+    const userAnyRole = DEMO_USERS.find(u =>
+      u.username.toLowerCase() === username.toLowerCase() &&
+      u.password === password
+    );
+    if (userAnyRole) {
+      showError(`Role ไม่ตรง — บัญชีนี้เป็น ${userAnyRole.display}`);
+    } else {
+      showError('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+    }
+  }
+}
+</script>
+</body>
+</html>

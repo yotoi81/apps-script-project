@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { font-family: 'Sarabun', sans-serif; background: #f1f5f9; }
+    .nav-gradient { background: linear-gradient(135deg, #0f172a, #1e293b); }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .badge-pending   { background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
+    .badge-completed { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+    .badge-overdue   { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav-gradient text-white p-3 sticky top-0 z-50 shadow-xl">
+  <div class="max-w-7xl mx-auto flex justify-between items-center gap-3">
+    <div class="flex items-center gap-2">
+      <div class="bg-green-500 p-1.5 rounded-lg">🔩</div>
+      <h1 class="text-lg font-bold">MOLD<span class="text-blue-400">SYNC</span> <span class="text-slate-400 font-light">— PM</span></h1>
+    </div>
+    <div class="flex gap-2 text-xs">
+      <button onclick="switchView('schedule')" id="tab-schedule"
+        class="bg-blue-700 px-4 py-2 rounded-full font-semibold text-white">📅 PM Schedule</button>
+      <button onclick="switchView('checklist')" id="tab-checklist"
+        class="bg-transparent border border-blue-400 px-4 py-2 rounded-full font-semibold text-white">✅ Checklist</button>
+      <button onclick="goBack()"
+        class="bg-transparent border border-slate-400 px-4 py-2 rounded-full font-semibold text-white">← กลับ</button>
+    </div>
+  </div>
+</nav>
+
+<!-- User bar -->
+<div class="bg-white border-b px-4 py-2 text-sm flex justify-between items-center">
+  <div class="flex items-center gap-2">
+    <span class="text-slate-500 text-xs">ผู้ใช้:</span>
+    <span id="displayName" class="font-bold text-slate-700"></span>
+    <span id="displayRole" class="text-xs px-2 py-0.5 rounded-full"></span>
+  </div>
+</div>
+
+<!-- ── SCHEDULE VIEW ── -->
+<div id="view-schedule" class="max-w-5xl mx-auto mt-4 px-4 pb-10 space-y-4">
+
+  <!-- Add PM form (Manager only) -->
+  <div id="addPMForm" class="card p-5 hidden">
+    <h2 class="font-bold text-slate-700 mb-4 flex items-center gap-2">➕ เพิ่มแผน PM ใหม่</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Part Name <span class="text-red-500">*</span></label>
+        <input id="pm-partName" type="text" class="w-full border border-slate-300 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-400">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Part No.</label>
+        <input id="pm-partNo" type="text" class="w-full border border-slate-300 rounded-lg p-2 outline-none">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Customer</label>
+        <input id="pm-customer" type="text" class="w-full border border-slate-300 rounded-lg p-2 outline-none">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Scheduled Date <span class="text-red-500">*</span></label>
+        <input id="pm-scheduledDate" type="text" data-input placeholder="dd/mm/yyyy"
+          class="w-full border border-slate-300 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-400">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Frequency</label>
+        <select id="pm-frequency" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white">
+          <option value="Weekly">Weekly (รายสัปดาห์)</option>
+          <option value="Monthly" selected>Monthly (รายเดือน)</option>
+          <option value="Quarterly">Quarterly (ราย 3 เดือน)</option>
+          <option value="Yearly">Yearly (รายปี)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Assigned To</label>
+        <input id="pm-assignedTo" type="text" class="w-full border border-slate-300 rounded-lg p-2 outline-none">
+      </div>
+      <div class="md:col-span-2">
+        <label class="block font-semibold text-slate-600 mb-1">Remark</label>
+        <textarea id="pm-remark" rows="2" class="w-full border border-slate-300 rounded-lg p-2 outline-none"></textarea>
+      </div>
+    </div>
+    <button onclick="submitPMSchedule()"
+      class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold transition">
+      💾 บันทึกแผน PM
+    </button>
+  </div>
+
+  <!-- PM List -->
+  <div class="card overflow-hidden">
+    <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+      <h2 class="font-bold text-slate-700">📅 ตารางแผน PM ทั้งหมด</h2>
+      <div class="flex gap-2">
+        <button id="btnAddPM" onclick="toggleAddForm()" class="hidden text-xs bg-blue-600 text-white px-4 py-2 rounded-full font-semibold">+ เพิ่มแผน PM</button>
+        <button onclick="loadPMList()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-full font-semibold">🔄 รีเฟรช</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left min-w-[600px]">
+        <thead class="bg-slate-100 text-slate-500 text-xs uppercase font-bold">
+          <tr>
+            <th class="p-3">PM ID</th>
+            <th class="p-3">Part Name</th>
+            <th class="p-3">Scheduled Date</th>
+            <th class="p-3">Frequency</th>
+            <th class="p-3">Assigned To</th>
+            <th class="p-3 text-center">Status</th>
+            <th class="p-3 text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="pm-list-body">
+          <tr><td colspan="7" class="p-8 text-center text-slate-400">กำลังโหลด...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHECKLIST VIEW ── -->
+<div id="view-checklist" class="hidden max-w-2xl mx-auto mt-4 px-4 pb-10">
+  <div class="card p-5">
+    <h2 class="font-bold text-slate-700 mb-4">✅ บันทึก PM Checklist</h2>
+
+    <div class="mb-4">
+      <label class="block font-semibold text-slate-600 mb-1 text-sm">เลือก PM Job</label>
+      <select id="cl-pmSelect" onchange="loadChecklistItems()"
+        class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none bg-white focus:ring-2 focus:ring-blue-400">
+        <option value="">-- เลือกรายการ PM --</option>
+      </select>
+    </div>
+
+    <div id="cl-info" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 text-sm text-slate-600"></div>
+
+    <div class="mb-4">
+      <label class="block font-semibold text-slate-600 mb-1 text-sm">Technician</label>
+      <input id="cl-technician" type="text" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none">
+    </div>
+
+    <!-- Checklist items -->
+    <div id="cl-items" class="space-y-3 mb-4">
+      <p class="text-slate-400 text-sm text-center py-4">เลือก PM Job ก่อนครับ</p>
+    </div>
+
+    <div class="mb-4">
+      <label class="block font-semibold text-slate-600 mb-1 text-sm">Remark เพิ่มเติม</label>
+      <textarea id="cl-remark" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none"></textarea>
+    </div>
+
+    <button onclick="submitChecklist()"
+      class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold transition text-sm">
+      ✅ บันทึก Checklist
+    </button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// Default PM Checklist items (สำหรับแม่พิมพ์)
+// ================================================================
+const DEFAULT_CHECKLIST = [
+  'ทำความสะอาดแม่พิมพ์',
+  'ตรวจสอบ Guide Post / Bush',
+  'ตรวจสอบ Spring',
+  'ตรวจสอบ Punch / Die',
+  'ตรวจสอบ Pilot',
+  'ตรวจสอบ Stripper',
+  'ตรวจสอบ Screw / Bolt',
+  'ใส่จาระบีหล่อลื่น',
+  'ตรวจสอบรอยแตกร้าว',
+  'ทดสอบการทำงาน',
+];
+
+let pmData = [];
+let currentRole = '';
+
+// ================================================================
+// Init
+// ================================================================
+window.onload = function () {
+  flatpickr('[data-input]', { dateFormat: 'd/m/Y', allowInput: true });
+
+  // รับ session จาก Login
+  const role     = sessionStorage.getItem('ms_role')     || '';
+  const name     = sessionStorage.getItem('ms_user')     || '';
+  const username = sessionStorage.getItem('ms_username') || '';
+  currentRole    = role;
+
+  // ตรวจ role — เฉพาะ technician + manager
+  if (!role || (role !== 'technician' && role !== 'manager')) {
+    Swal.fire('⛔ ไม่มีสิทธิ์', 'หน้านี้สำหรับ Technician และ Manager เท่านั้น', 'error')
+      .then(() => goBack());
+    return;
+  }
+
+  // แสดง user info
+  const roleDisplay = {
+    technician: { label: '🔧 Maintenance', cls: 'bg-green-100 text-green-700' },
+    manager:    { label: '👨‍💼 Manager',     cls: 'bg-purple-100 text-purple-700' },
+  };
+  const rd = roleDisplay[role];
+  document.getElementById('displayName').textContent = name || username;
+  const badge = document.getElementById('displayRole');
+  badge.textContent = rd.label;
+  badge.className   = `text-xs px-2 py-0.5 rounded-full font-semibold ${rd.cls}`;
+
+  // Manager เห็นปุ่ม + form เพิ่ม PM
+  if (role === 'manager') {
+    document.getElementById('btnAddPM').classList.remove('hidden');
+  }
+
+  // Auto-fill technician
+  document.getElementById('cl-technician').value = name || username;
+
+  loadPMList();
+  switchView('schedule');
+};
+
+// ================================================================
+// Navigation
+// ================================================================
+function switchView(view) {
+  ['schedule','checklist'].forEach(v => {
+    document.getElementById('view-' + v).classList.add('hidden');
+    const btn = document.getElementById('tab-' + v);
+    if (btn) btn.className = 'bg-transparent border border-blue-400 px-4 py-2 rounded-full font-semibold text-white text-xs';
+  });
+  document.getElementById('view-' + view).classList.remove('hidden');
+  const activeBtn = document.getElementById('tab-' + view);
+  if (activeBtn) activeBtn.className = 'bg-blue-700 px-4 py-2 rounded-full font-semibold text-white text-xs';
+}
+
+function goBack() {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(url => {
+      window.top.location.href = url + '?page=main';
+    }).getAppUrl();
+  } else {
+    history.back();
+  }
+}
+
+function toggleAddForm() {
+  const form = document.getElementById('addPMForm');
+  form.classList.toggle('hidden');
+}
+
+// ================================================================
+// Load PM List
+// ================================================================
+function loadPMList() {
+  const tbody = document.getElementById('pm-list-body');
+  tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">กำลังโหลด...</td></tr>';
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(data => { pmData = data || []; renderPMList(); populatePMSelect(); })
+      .withFailureHandler(() => { pmData = []; renderPMList(); })
+      .getPMList();
+  } else {
+    pmData = [];
+    renderPMList();
+  }
+}
+
+function renderPMList() {
+  const tbody = document.getElementById('pm-list-body');
+  if (!pmData.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">ยังไม่มีแผน PM</td></tr>';
+    return;
+  }
+
+  const today = new Date();
+  tbody.innerHTML = pmData.map(pm => {
+    // ตรวจ overdue
+    let statusBadge = '';
+    if (pm.status === 'Completed') {
+      statusBadge = '<span class="badge-completed px-2 py-1 rounded-full text-xs font-semibold">✅ Completed</span>';
+    } else {
+      const parts = (pm.scheduledDate || '').split('/');
+      const schDate = parts.length === 3 ? new Date(+parts[2], +parts[1]-1, +parts[0]) : null;
+      const overdue = schDate && schDate < today;
+      statusBadge = overdue
+        ? '<span class="badge-overdue px-2 py-1 rounded-full text-xs font-semibold">⚠️ Overdue</span>'
+        : '<span class="badge-pending px-2 py-1 rounded-full text-xs font-semibold">⏳ Pending</span>';
+    }
+
+    const canDo = pm.status !== 'Completed' && (currentRole === 'technician' || currentRole === 'manager');
+
+    return `
+    <tr class="hover:bg-slate-50 border-b border-slate-100">
+      <td class="p-3 font-mono text-xs text-blue-600 font-bold">${pm.pmId}</td>
+      <td class="p-3">
+        <p class="font-semibold text-slate-700">${pm.partName}</p>
+        <p class="text-xs text-slate-400">${pm.partNo || '-'}</p>
+      </td>
+      <td class="p-3 text-slate-600 text-xs">${pm.scheduledDate}</td>
+      <td class="p-3 text-slate-600 text-xs">${pm.frequency}</td>
+      <td class="p-3 text-slate-600 text-xs">${pm.assignedTo || '-'}</td>
+      <td class="p-3 text-center">${statusBadge}</td>
+      <td class="p-3 text-center">
+        ${canDo ? `<button onclick="openChecklist('${pm.pmId}')"
+          class="text-xs bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg font-semibold transition">
+          ✅ ทำ PM
+        </button>` : '<span class="text-slate-300 text-xs">—</span>'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ================================================================
+// PM Schedule Submit
+// ================================================================
+function submitPMSchedule() {
+  const data = {
+    partName:      document.getElementById('pm-partName').value.trim(),
+    partNo:        document.getElementById('pm-partNo').value.trim(),
+    customer:      document.getElementById('pm-customer').value.trim(),
+    scheduledDate: document.getElementById('pm-scheduledDate').value.trim(),
+    frequency:     document.getElementById('pm-frequency').value,
+    assignedTo:    document.getElementById('pm-assignedTo').value.trim(),
+    remark:        document.getElementById('pm-remark').value.trim(),
+  };
+
+  if (!data.partName)      return Swal.fire('⚠️', 'กรุณากรอก Part Name', 'warning');
+  if (!data.scheduledDate) return Swal.fire('⚠️', 'กรุณาเลือก Scheduled Date', 'warning');
+
+  Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+  google.script.run
+    .withSuccessHandler(res => {
+      if (res.success) {
+        Swal.fire('✅ สำเร็จ', 'PM ID: ' + res.pmId, 'success');
+        document.getElementById('addPMForm').classList.add('hidden');
+        loadPMList();
+      } else {
+        Swal.fire('❌', res.message, 'error');
+      }
+    })
+    .withFailureHandler(err => Swal.fire('❌', err.message, 'error'))
+    .savePMSchedule(data);
+}
+
+// ================================================================
+// Checklist
+// ================================================================
+function populatePMSelect() {
+  const sel = document.getElementById('cl-pmSelect');
+  const pending = pmData.filter(pm => pm.status !== 'Completed');
+  sel.innerHTML = '<option value="">-- เลือกรายการ PM --</option>'
+    + pending.map(pm => `<option value="${pm.pmId}">${pm.pmId} — ${pm.partName}</option>`).join('');
+}
+
+function openChecklist(pmId) {
+  switchView('checklist');
+  document.getElementById('cl-pmSelect').value = pmId;
+  loadChecklistItems();
+}
+
+function loadChecklistItems() {
+  const pmId  = document.getElementById('cl-pmSelect').value;
+  const infoBox = document.getElementById('cl-info');
+  const itemsBox = document.getElementById('cl-items');
+
+  if (!pmId) {
+    infoBox.classList.add('hidden');
+    itemsBox.innerHTML = '<p class="text-slate-400 text-sm text-center py-4">เลือก PM Job ก่อนครับ</p>';
+    return;
+  }
+
+  const pm = pmData.find(p => p.pmId === pmId);
+  if (pm) {
+    infoBox.classList.remove('hidden');
+    infoBox.innerHTML = `<b>${pm.partName}</b> (${pm.partNo || '-'}) | Customer: ${pm.customer || '-'} | กำหนด: ${pm.scheduledDate}`;
+  }
+
+  itemsBox.innerHTML = DEFAULT_CHECKLIST.map((item, i) => `
+    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-semibold text-slate-700">${i+1}. ${item}</span>
+        <div class="flex gap-2 text-xs">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="cl-result-${i}" value="OK" class="accent-green-500"> 
+            <span class="text-green-600 font-semibold">✅ OK</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="cl-result-${i}" value="NG" class="accent-red-500">
+            <span class="text-red-600 font-semibold">❌ NG</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="cl-result-${i}" value="N/A" class="accent-slate-400">
+            <span class="text-slate-500 font-semibold">N/A</span>
+          </label>
+        </div>
+      </div>
+      <input type="text" placeholder="หมายเหตุ (ถ้ามี)"
+        id="cl-note-${i}"
+        class="w-full border border-slate-200 rounded p-1.5 text-xs outline-none focus:ring-1 focus:ring-blue-400">
+    </div>
+  `).join('');
+}
+
+function submitChecklist() {
+  const pmId      = document.getElementById('cl-pmSelect').value;
+  const technician= document.getElementById('cl-technician').value.trim();
+  const remark    = document.getElementById('cl-remark').value.trim();
+
+  if (!pmId)       return Swal.fire('⚠️', 'กรุณาเลือก PM Job', 'warning');
+  if (!technician) return Swal.fire('⚠️', 'กรุณากรอกชื่อ Technician', 'warning');
+
+  const pm = pmData.find(p => p.pmId === pmId);
+  if (!pm) return;
+
+  // เก็บ checklist results
+  const checklist = DEFAULT_CHECKLIST.map((item, i) => {
+    const sel = document.querySelector(`input[name="cl-result-${i}"]:checked`);
+    return {
+      label:  item,
+      result: sel ? sel.value : 'N/A',
+      note:   document.getElementById(`cl-note-${i}`)?.value || '',
+    };
+  });
+
+  // แทนที่ส่วน ตรวจว่ากรอกครบ
+const missing = checklist.filter(c => !document.querySelector(`input[name="cl-result-${DEFAULT_CHECKLIST.indexOf(c.label)}"]:checked`)).length;
+if (missing > 0) {
+  Swal.fire({
+    title: 'มีรายการที่ยังไม่ได้กรอก',
+    text: `${missing} รายการยังไม่ได้เลือกผล`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'บันทึกต่อ',
+    cancelButtonText: 'กลับไปแก้',
+  }).then(r => {
+    if (r.isConfirmed) doSubmitChecklist(pmId, pm, technician, remark, checklist);
+  });
+  return;
+}
+function doSubmitChecklist(pmId, pm, technician, remark, checklist) {
+  Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  google.script.run
+    .withSuccessHandler(res => {
+      if (res.success) {
+        Swal.fire('✅ บันทึก Checklist สำเร็จ', '', 'success');
+        loadPMList();
+        switchView('schedule');
+      } else {
+        Swal.fire('❌', res.message, 'error');
+      }
+    })
+    .withFailureHandler(err => Swal.fire('❌', err.message, 'error'))
+    .savePMChecklist({ pmId, rowId: pm.rowId, technician, remark, checklist });
+}
+</script>
+</body>
+</html>
